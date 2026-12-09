@@ -276,6 +276,15 @@ const LOCAL = {
     await mettreEnFile('sansFacture', [row], 'Sans facture : ' + nomDe(i.ref));
     return { interventions: S.interventions };
   },
+  async supprimerCertificat(row) {
+    const i = S.interventions.find(x => String(x.row) === String(row)); if (!i) throw new Error('Intervention introuvable.');
+    if (/^FAC-/i.test(i.facture || '')) throw new Error('Une facture émise ne peut pas être supprimée.');
+    if (estLocal(row)) {   // pas encore envoyé : on l'annule simplement
+      FILE = FILE.filter(o => o.row !== row); await sauverFile(); majBadge();
+    } else await mettreEnFile('supprimerCertificat', [row], 'Suppression du certificat ' + (i.numero || '') + ' : ' + nomDe(i.ref));
+    S.interventions = S.interventions.filter(x => x !== i); await sauverEtat();
+    return { interventions: S.interventions, numero: i.numero, enAttente: !estLocal(row) };
+  },
   async saveBrouillon(ref, etat) {
     FILE = FILE.filter(o => !(o.nom === 'saveBrouillon' && o.args[0] === ref));
     S.brouillons = S.brouillons || {}; S.brouillons[ref] = etat; sauverEtat();
@@ -997,7 +1006,8 @@ function vueHistorique(c) {
     ${i.anomalies ? `<div class="l2">Anomalies : ${esc(i.anomalies)}</div>` : ''}${i.remarques ? `<div class="l2">${esc(i.remarques)}</div>` : ''}
     ${/^https?:/.test(i.lien) ? `<a class="lien" href="${esc(i.lien)}" target="_blank">Ouvrir le certificat</a>` : ''}
     ${/^https?:/.test(i.lienFacture) ? ` · <a class="lien" href="${esc(i.lienFacture)}" target="_blank">Ouvrir la facture</a>` : ''}
-    ${sansAccent(i.paiement) !== 'paye' ? `<p style="margin:8px 0 0"><button class="btn b2" style="max-width:none;width:100%" data-act="encaisser" data-row="${esc(i.row)}">Marquer comme encaissé</button></p>` : ''}</div>`).join('');
+    ${sansAccent(i.paiement) !== 'paye' ? `<p style="margin:8px 0 0"><button class="btn b2" style="max-width:none;width:100%" data-act="encaisser" data-row="${esc(i.row)}">Marquer comme encaissé</button></p>` : ''}
+    ${i.numero || i.enAttente ? `<p style="margin:6px 0 0;text-align:right"><button class="lien" style="color:var(--rouge)" data-act="supprCert" data-row="${esc(i.row)}">Supprimer ce certificat</button></p>` : ''}</div>`).join('');
 }
 /* ---------- À facturer : interventions enregistrées sans facture ---------- */
 const aFacturer = () => (S.interventions || []).filter(i => !i.enAttente && !String(i.facture || '').trim()).sort((a, b) => a.date < b.date ? 1 : -1);
@@ -1327,6 +1337,15 @@ document.addEventListener('click', async e => {
     case 'encaisser': ouvrirEncaissement(el.dataset.row); break;
     case 'afacturer': aller('afacturer'); break;
     case 'ouvrirFacturer': ouvrirFacturer(el.dataset.row); break;
+    case 'supprCert': { const i = S.interventions.find(x => String(x.row) === String(el.dataset.row)); if (!i) break;
+      if (/^FAC-/i.test(i.facture || '')) { toast('Ce certificat a la facture ' + i.facture + ' : une facture émise ne peut pas être supprimée.'); break; }
+      $('#modal').innerHTML = `<div class="voile" data-act="fermerVoile"><div class="feuille" data-row="${esc(i.row)}"><h3>Supprimer le certificat${i.numero ? ' n° ' + esc(i.numero) : ''} ?</h3>
+        <p class="aide">Intervention du ${esc(frDate(i.date))}. La ligne de l'onglet Interventions est effacée, le PDF part à la corbeille de Drive (récupérable 30 jours)${i.numero ? ', et le numéro ' + esc(i.numero) + ' sera réutilisé pour le prochain certificat' : ''}.</p>
+        ${/mail/i.test(i.certificat || '') ? '<div class="alerte">Ce certificat a déjà été envoyé par mail au client.</div>' : ''}
+        <div class="rang"><button class="btn b2" data-act="fermer">Annuler</button><button class="btn" style="background:var(--rouge)" data-act="confirmerSupprCert">Supprimer</button></div></div></div>`; break; }
+    case 'confirmerSupprCert': { const row = $('#modal .feuille').dataset.row;
+      const res = await action('Suppression…', () => api('supprimerCertificat', row));
+      if (res) { S.interventions = res.interventions; fermerModal(); toast(res.enAttente ? 'Certificat supprimé sur le téléphone · ⇅ pour envoyer' : 'Certificat supprimé' + (res.numero ? ' · le n° ' + res.numero + ' est de nouveau disponible' : '')); rendre(); } break; }
     case 'sansFacture': if (!el.dataset.sur) { el.dataset.sur = '1'; el.textContent = 'Confirmer ?'; break; }
       { const res = await action('Enregistrement…', () => api('sansFacture', el.dataset.row)); if (res) { S.interventions = res.interventions; toast('Retirée de la liste'); rendre(); } } break;
     case 'validerFacture': { const f = $('#modal .feuille'), lignes = lignesFacture();
