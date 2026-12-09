@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png"><meta name="theme-color" content="#1f2a37"><title>Mes clients</title>
+<meta charset="utf-8">
+<style>
+:root{--fond:#f4f1ec;--carte:#fff;--encre:#1d2733;--gris:#6b7684;--trait:#ddd6cb;--tete:#1f2a37;--feu:#d9541e;--feu2:#b8430f;
+--rouge:#b3261e;--rougef:#fbe0dc;--orange:#8a5a00;--orangef:#ffecc2;--bleu:#1f3864;--bleuf:#d6e4f5;--vert:#1f6b35;--vertf:#d5efdb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--fond);color:var(--encre);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--tete);color:#fff;padding:10px 12px;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+header small{display:block;font-weight:400;font-size:12px;opacity:.75}
+.ib{background:rgba(255,255,255,.12);border:0;color:#fff;border-radius:10px;min-width:44px;height:44px;font-size:20px}
+main{padding:12px 12px 96px;max-width:720px;margin:0 auto}
+.rech{width:100%;padding:13px 14px;border:1px solid var(--trait);border-radius:12px;background:#fff;font-size:17px}
+.puces{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px}
+.puce{flex:none;border:1px solid var(--trait);background:#fff;border-radius:999px;padding:8px 14px;font-size:14px}
+.puce.on{background:var(--tete);color:#fff;border-color:var(--tete)}
+.carte{display:block;width:100%;text-align:left;background:var(--carte);border:1px solid var(--trait);border-radius:14px;padding:12px 14px;margin-top:10px}
+.carte b{font-size:17px}
+.carte .l2{color:var(--gris);font-size:14px;margin-top:2px}
+.haut{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.st{flex:none;font-size:12px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.st.planifier{background:var(--rougef);color:var(--rouge)}.st.rappeler{background:var(--orangef);color:var(--orange)}
+.st.rdv{background:var(--bleuf);color:var(--bleu)}.st.ok{background:var(--vertf);color:var(--vert)}
+.barre{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(244,241,236,.96);border-top:1px solid var(--trait);padding:10px 12px;display:flex;gap:10px;justify-content:center}
+.btn{flex:1;max-width:340px;border:0;border-radius:12px;padding:14px 12px;font-weight:700;font-size:16px;background:var(--feu);color:#fff}
+.btn:active{background:var(--feu2)}.btn.b2{background:#fff;color:var(--encre);border:1px solid var(--trait)}
+.btn.sombre{background:var(--tete)}.btn:disabled{opacity:.5}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.actions a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--encre);background:#fff;border:1px solid var(--trait);border-radius:12px;padding:10px 4px;font-size:13px}
+.actions a span{font-size:22px}.actions a.off{opacity:.35;pointer-events:none}
+.onglets{display:flex;background:#fff;border:1px solid var(--trait);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.onglets button{flex:1;border:0;background:none;padding:12px 2px;font-size:14px;font-weight:600;color:var(--gris)}
+.onglets button.on{background:var(--tete);color:#fff}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--gris);margin:18px 0 6px}
+.bloc{background:#fff;border:1px solid var(--trait);border-radius:14px;padding:4px 14px 12px}
+label.ch{display:block;margin-top:10px;font-size:13px;color:var(--gris)}
+label.ch input,label.ch select,label.ch textarea,.plein{display:block;width:100%;margin-top:3px;padding:11px 12px;border:1px solid var(--trait);border-radius:10px;background:#fff;font-size:16px;color:var(--encre)}
+textarea{min-height:76px;resize:vertical}
+.avecmic{position:relative}.avecmic textarea,.avecmic input{padding-right:52px}
+.mic{position:absolute;right:6px;bottom:6px;width:40px;height:40px;border-radius:50%;border:0;background:var(--fond);font-size:18px}
+.mic.rec{background:var(--feu);color:#fff}
+.rub{border-top:1px solid var(--trait);padding:10px 0}
+.rub:first-child{border-top:0}
+.gr{font-weight:700;color:var(--bleu);margin:12px 0 2px;font-size:14px}
+.rub.nc .tt,.rub.cs .tt{font-weight:500;align-items:flex-start}.rub.nc .tt input,.rub.cs .tt input{margin-top:1px}
+details.bloc>summary{font-weight:600;padding:12px 0;cursor:pointer}
+details.sec{margin-top:12px}details.sec>summary{font-size:16px;list-style:none;display:flex;align-items:center;gap:8px}
+details.sec>summary::-webkit-details-marker{display:none}details.sec>summary::after{content:"▾";margin-left:auto;color:var(--gris)}
+details.sec[open]>summary::after{content:"▴"}details.sec>summary .nb{font-size:12px;font-weight:700;color:#fff;background:var(--feu);border-radius:10px;padding:1px 8px}
+details.sec>summary .nb:empty{display:none}details.grp>summary{font-weight:700;color:var(--bleu);padding:10px 0 4px;cursor:pointer}
+.rub .tt{display:flex;align-items:center;gap:10px;font-weight:600}
+.rub .tt input{width:24px;height:24px;flex:none;accent-color:var(--feu)}
+.rub .fx{font-size:11px;font-weight:700;color:var(--bleu);background:var(--bleuf);border-radius:6px;padding:2px 6px;margin-left:auto;flex:none}
+.rub .corps{margin-top:8px;display:grid;gap:8px}
+.hidden{display:none!important}
+canvas.sig{display:block;width:100%;height:150px;border:1px dashed var(--gris);border-radius:10px;background:#fff;touch-action:none}
+.lien{background:none;border:0;color:var(--feu2);font-weight:600;padding:6px 0;text-decoration:underline}
+.grille{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.ph{position:relative;aspect-ratio:1;background:#e7e1d7;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--gris);text-align:center;padding:4px}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph em{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-style:normal;font-size:10px;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph button{position:absolute;top:4px;right:4px;border:0;border-radius:8px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:4px 7px}
+.voile{position:fixed;inset:0;z-index:20;background:rgba(20,26,34,.55);display:flex;align-items:flex-end;justify-content:center}
+.feuille{background:var(--fond);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 14px 20px}
+.feuille h3{margin:0 0 4px;font-size:18px}
+.aide{color:var(--gris);font-size:13px;margin:4px 0 10px}
+.chg{background:#fff;border:1px solid var(--trait);border-radius:12px;padding:10px 12px;margin-top:8px}
+.chg .av{font-size:12px;color:var(--gris);margin-top:4px}
+.rang{display:flex;gap:10px;margin-top:14px}
+#toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);z-index:40;background:var(--tete);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;max-width:90vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.on{opacity:1}
+#attente{position:fixed;inset:0;z-index:50;background:rgba(244,241,236,.9);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;font-weight:700;text-align:center;padding:20px}
+#attente::before{content:"";width:38px;height:38px;border:4px solid var(--trait);border-top-color:var(--feu);border-radius:50%;animation:tourne .8s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+#attente small{display:block;font-weight:400;color:var(--gris);font-size:14px;margin-top:6px}
+body.saisie .barre{display:none}
+.maj{font-size:11px;opacity:.7}
+.pastille{position:absolute;top:-4px;right:-4px;background:var(--feu);color:#fff;font-size:11px;font-weight:700;border-radius:9px;min-width:18px;height:18px;line-height:18px;padding:0 4px}
+.apercu{position:fixed;inset:0;z-index:30;background:#5b6068;display:flex;flex-direction:column}
+.apercu header{position:static}
+.apercu .pages{flex:1;overflow:auto;padding:12px 8px 20px;-webkit-overflow-scrolling:touch}
+.apercu .page{background:#fff;margin:0 auto 14px;box-shadow:0 2px 10px rgba(0,0,0,.35);overflow:hidden;position:relative}
+.apercu .page iframe{border:0;width:794px;height:1123px;transform-origin:0 0;position:absolute;left:0;top:0;pointer-events:none}
+.apercu .page span{position:absolute;right:8px;top:8px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;border-radius:6px;padding:2px 6px;z-index:1}
+.apercu .barre{position:static}
+.vide{text-align:center;color:var(--gris);padding:30px 10px}
+.ok-cert{background:var(--vertf);border:1px solid #9fd3ad;border-radius:14px;padding:16px;text-align:center}
+.demande{background:#fff3e9;border:2px solid #e8641c;border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.demande b{color:#c9500f}.demande .rang{margin-top:10px}
+.st.attente{background:#e8641c;color:#fff}
+.qr{display:block;width:220px;max-width:70vw;margin:10px auto;image-rendering:pixelated;border-radius:8px}
+.lienrdv{word-break:break-all;font-size:12px;color:var(--gris);background:var(--fond);border-radius:8px;padding:8px}
+.alerte{background:var(--orangef);color:var(--orange);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div id="app"><div class="vide">Chargement du tableau…</div></div>
+<div id="modal"></div>
+<div id="toast"></div>
+<div id="attente" class="hidden">Enregistrement…</div>
+<script>
+'use strict';
+/* ================= Outils ================= */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let CODE = ''; try { CODE = localStorage.getItem('codeAcces') || ''; } catch (e) {}
+let URL_APP = ''; try { URL_APP = localStorage.getItem('urlServeur') || ''; } catch (e) {}
+function erreurApi(e) {
+  const m = String((e && e.message) || e);
+  if (m.indexOf('CODE_INVALIDE') >= 0) { CODE = ''; try { localStorage.removeItem('codeAcces'); } catch (x) {} vueCode('Code incorrect.'); }
+  return new Error(m.replace(/^Error:\s*/, '').replace(/^(CODE_ABSENT|BLOQUE|CODE_INVALIDE)\s*:?\s*/, '') || 'Code incorrect.');
+}
+async function apiReseau(nom, args, idop) {
+  const ms = nom === 'saveCertificate' || nom === 'uploadPhoto' || nom === 'getData' ? 120000 : 45000;
+  const ctrl = new AbortController(), delai = setTimeout(() => ctrl.abort(), ms);
+  try {
+    let d;
+    try {
+      const r = await fetch(URL_APP, { method: 'POST', body: JSON.stringify({ code: CODE, nom, args: args || [], idop }), signal: ctrl.signal, credentials: 'omit' });
+      d = JSON.parse(await r.text());
+    } catch (e) { throw new Error('Pas de réponse du tableau (connexion internet ?).'); }
+    if (!d.ok) throw new Error(d.erreur);
+    return d.resultat;
+  } catch (e) { throw erreurApi(e); }
+  finally { clearTimeout(delai); }
+}
+/* ================= Mode hors connexion =================
+   Tout se fait sur le téléphone. Les modifications sont rangées dans une file d'attente,
+   envoyées au tableau Google quand on appuie sur « Synchroniser ». */
+const BD = (() => {
+  let db = null;
+  const ouvrir = () => db ? Promise.resolve(db) : new Promise((ok, ko) => {
+    const r = indexedDB.open('appli', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => { db = r.result; ok(db); }; r.onerror = () => ko(r.error);
+  });
+  const tx = (mode, fn) => ouvrir().then(d => new Promise((ok, ko) => {
+    const t = d.transaction('kv', mode), req = fn(t.objectStore('kv'));
+    t.oncomplete = () => ok(req && req.result); t.onerror = () => ko(t.error); t.onabort = () => ko(t.error);
+  }));
+  return { lire: k => tx('readonly', s => s.get(k)), ecrire: (k, v) => tx('readwrite', s => s.put(v, k)) };
+})();
+let FILE = [];                 // modifications en attente : { id, nom, args, quand, libelle }
+let ecritureEtat = Promise.resolve();
+function sauverFile() { return BD.ecrire('file', FILE).catch(e => toast('Attention : mémoire du téléphone pleine ou bloquée (' + (e && e.message) + ')')); }
+function sauverEtat() {
+  const e = { clients: S.clients, interventions: S.interventions, lists: S.lists, cert: S.cert, settings: S.settings, controle: S.controle, brouillons: S.brouillons, photosCache: S.photosCache || {} };
+  ecritureEtat = ecritureEtat.then(() => BD.ecrire('etat', e)).catch(() => {});
+  return ecritureEtat;
+}
+const nouvelId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const nomDe = ref => { const c = S.clients.find(x => x.ref === ref); return c ? (c.nom + ' ' + (c.prenom || '')).trim() : ref; };
+const estLocal = v => /^loc-/.test(String(v));
+async function mettreEnFile(nom, args, libelle, extra) {
+  FILE.push(Object.assign({ id: nouvelId(), nom, args, quand: Date.now(), libelle }, extra || {}));
+  await sauverFile(); majBadge();
+}
+function majBadge() {
+  $$('[data-act="synchro"].ib').forEach(b => { b.innerHTML = '⇅' + (FILE.length ? `<span class="pastille">${FILE.length}</span>` : ''); });
+  const z = $('#bandeauSync'); if (z) z.outerHTML = bandeauSync();
+}
+function bandeauSync() {
+  let der = ''; try { der = localStorage.getItem('derniereSync') || ''; } catch (e) {}
+  const quand = der ? new Date(Number(der)).toLocaleString('fr-FR', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : 'jamais';
+  if (!FILE.length) return `<div id="bandeauSync" class="aide" style="margin:4px 2px 8px">Dernière synchronisation : ${esc(quand)}</div>`;
+  return `<div id="bandeauSync" class="demande" style="border-color:var(--bleu);background:#eef3fb"><b style="color:var(--bleu)">${FILE.length} modification${FILE.length > 1 ? 's' : ''} sur le téléphone, pas encore envoyée${FILE.length > 1 ? 's' : ''}</b>
+    <div class="l2" style="color:var(--gris);font-size:13px">Dernière synchronisation : ${esc(quand)}</div>
+    <div class="rang"><button class="btn b2" data-act="detailSync">Détail</button><button class="btn" data-act="synchro">⇅ Synchroniser</button></div></div>`;
+}
+
+/* ---------- Opérations faites sur le téléphone ---------- */
+function photosAffichees(ref) {
+  const loc = FILE.filter(o => o.nom === 'uploadPhoto' && o.args[0] === ref)
+    .map(o => ({ id: o.photoId, name: new Date(o.quand).toISOString().slice(0, 10) + '_0_' + o.args[2] + ' (à envoyer)', url: '', local: true })).reverse();
+  return loc.concat(((S.photosCache || {})[ref] || []).filter(p => !FILE.some(o => o.nom === 'deletePhoto' && o.args[1] === p.id)));
+}
+const LOCAL = {
+  async saveClient(ref, ch) {
+    const c = S.clients.find(x => x.ref === ref); if (!c) throw new Error('Fiche introuvable.');
+    Object.assign(c, ch); await sauverEtat();
+    await mettreEnFile('saveClient', [ref, ch], 'Fiche modifiée : ' + nomDe(ref));
+    return { clients: S.clients, agenda: '' };
+  },
+  async addClient(ch) {
+    const ref = 'NOUV-' + nouvelId().slice(-5).toUpperCase();
+    S.clients.push(Object.assign({ ref, statut: 'Nouvelle fiche', dossier: '' }, ch)); await sauverEtat();
+    await mettreEnFile('addClient', [ch, ref], 'Nouvelle fiche : ' + ((ch.nom || '') + ' ' + (ch.prenom || '')).trim());
+    return { ref, clients: S.clients, agenda: '' };
+  },
+  async saveCertificate(p) {
+    const row = 'loc-' + nouvelId();
+    S.interventions.push({ row, ref: p.ref, date: p.date, prestation: p.prestation, tarif: p.tarif, paiement: p.paiement, mode: p.mode,
+      numero: '', certificat: 'À synchroniser', facture: '', anomalies: '', remarques: p.remarques, lien: '', lienFacture: '',
+      encaissement: p.paiement === 'Payé' ? p.date : '', enAttente: true, avecFacture: !!p.facture });
+    const c = S.clients.find(x => x.ref === p.ref); if (c) { c.dernier = p.date; c.prochain = ''; c.heure = ''; }
+    FILE = FILE.filter(o => !(o.nom === 'saveBrouillon' && o.args[0] === p.ref));
+    if (S.brouillons) delete S.brouillons[p.ref];
+    await sauverEtat();
+    await mettreEnFile('saveCertificate', [p], 'Certificat' + (p.facture ? ' + facture' : '') + ' : ' + nomDe(p.ref), { row });
+    return { enAttente: true, clients: S.clients, interventions: S.interventions };
+  },
+  async uploadPhoto(ref, data, etiq) {
+    await mettreEnFile('uploadPhoto', [ref, data, etiq], 'Photo (' + etiq + ') : ' + nomDe(ref), { photoId: 'loc-' + nouvelId() });
+    return photosAffichees(ref);
+  },
+  async listPhotos(ref) {
+    if (navigator.onLine) {
+      try { S.photosCache = S.photosCache || {}; S.photosCache[ref] = await apiReseau('listPhotos', [ref]); sauverEtat(); } catch (e) {}
+    }
+    return photosAffichees(ref);
+  },
+  async getPhoto(ref, id) {
+    if (estLocal(id)) { const o = FILE.find(x => x.photoId === id); if (o) return o.args[1]; throw new Error('Photo introuvable'); }
+    VIGNETTES[id] = VIGNETTES[id] || apiReseau('getPhoto', [ref, id]);
+    try { return await VIGNETTES[id]; } catch (e) { delete VIGNETTES[id]; throw e; }
+  },
+  async deletePhoto(ref, id) {
+    if (estLocal(id)) FILE = FILE.filter(o => o.photoId !== id);
+    else FILE.push({ id: nouvelId(), nom: 'deletePhoto', args: [ref, id], quand: Date.now(), libelle: 'Photo supprimée : ' + nomDe(ref) });
+    await sauverFile(); majBadge();
+    return photosAffichees(ref);
+  },
+  async encaisser(row, d, mode) {
+    const i = S.interventions.find(x => String(x.row) === String(row)); if (!i) throw new Error('Intervention introuvable.');
+    if (estLocal(row)) {   // certificat pas encore envoyé : on corrige directement ce qui partira
+      const o = FILE.find(x => x.row === row); if (o) { o.args[0].paiement = 'Payé'; if (mode) o.args[0].mode = mode; await sauverFile(); }
+    } else await mettreEnFile('encaisser', [row, d, mode], 'Encaissement : ' + nomDe(i.ref));
+    Object.assign(i, { paiement: 'Payé', mode: mode || i.mode, encaissement: d }); await sauverEtat();
+    return { interventions: S.interventions };
+  },
+  async facturerIntervention(row, lignes, mail) {
+    if (estLocal(row)) throw new Error('Synchronise d\'abord : ce certificat n\'est pas encore dans le tableau.');
+    const i = S.interventions.find(x => String(x.row) === String(row)); if (!i) throw new Error('Intervention introuvable.');
+    i.facture = 'À synchroniser'; await sauverEtat();
+    await mettreEnFile('facturerIntervention', [row, lignes, mail], 'Facture : ' + nomDe(i.ref));
+    return { interventions: S.interventions, numero: '', url: '', enAttente: true };
+  },
+  async sansFacture(row) {
+    if (estLocal(row)) throw new Error('Synchronise d\'abord : ce certificat n\'est pas encore dans le tableau.');
+    const i = S.interventions.find(x => String(x.row) === String(row)); if (!i) throw new Error('Intervention introuvable.');
+    i.facture = 'Sans facture'; await sauverEtat();
+    await mettreEnFile('sansFacture', [row], 'Sans facture : ' + nomDe(i.ref));
+    return { interventions: S.interventions };
+  },
+  async saveBrouillon(ref, etat) {
+    FILE = FILE.filter(o => !(o.nom === 'saveBrouillon' && o.args[0] === ref));
+    S.brouillons = S.brouillons || {}; S.brouillons[ref] = etat; sauverEtat();
+    await mettreEnFile('saveBrouillon', [ref, etat], 'Brouillon de certificat : ' + nomDe(ref));
+    return true;
+  },
+  async deleteBrouillon(ref) {
+    FILE = FILE.filter(o => !(o.nom === 'saveBrouillon' && o.args[0] === ref));
+    if (S.brouillons) delete S.brouillons[ref];
+    await mettreEnFile('deleteBrouillon', [ref], 'Brouillon effacé : ' + nomDe(ref));
+    return true;
+  }
+};
+const VIGNETTES = {};
+const RESEAU_SEUL = { agenda: 1, apercuCertificat: 1, saveSettings: 1, confirmerDemande: 1, changerCleRdv: 1 };
+async function api(nom, ...args) {
+  if (LOCAL[nom]) return LOCAL[nom](...args);
+  if (RESEAU_SEUL[nom] && !navigator.onLine) throw new Error('Cette action demande une connexion internet.');
+  return apiReseau(nom, args);
+}
+
+/* ---------- Synchronisation ---------- */
+let syncEnCours = false;
+function remplacerRef(ancien, nouveau) {   // fiche créée : on remplace son numéro provisoire partout, et on l'enregistre
+  const t = (x) => JSON.parse(JSON.stringify(x).split('"' + ancien + '"').join('"' + nouveau + '"'));
+  FILE.forEach(o => { o.args = t(o.args); });
+  S.clients = t(S.clients); S.interventions = t(S.interventions);
+  if (S.brouillons && S.brouillons[ancien]) { S.brouillons[nouveau] = S.brouillons[ancien]; delete S.brouillons[ancien]; }
+  if (S.photosCache && S.photosCache[ancien]) { S.photosCache[nouveau] = S.photosCache[ancien]; delete S.photosCache[ancien]; }
+  if (S.ref === ancien) S.ref = nouveau;
+}
+async function synchroniser() {
+  if (syncEnCours) return;
+  if (!CODE || !URL_APP) return vueCode();
+  if (!navigator.onLine) { toast('Pas de connexion internet : synchronise quand tu as du réseau.'); return; }
+  if ($('.barre .sauver:not(.hidden)')) { toast('Enregistre d\'abord la fiche en cours.'); return; }
+  syncEnCours = true;
+  const total = FILE.length; let fait = 0, erreur = null, certifs = 0;
+  try {
+    while (FILE.length) {
+      const op = FILE[0];
+      attente(true, 'Synchronisation…', (fait + 1) + ' / ' + total + ' · ' + op.libelle);
+      let res;
+      try { res = await apiReseau(op.nom, op.args, op.id); }
+      catch (e) { erreur = { op, message: e.message || String(e) }; break; }
+      FILE.shift();
+      if (op.nom === 'addClient' && res && res.ref && res.ref !== op.args[1]) { remplacerRef(op.args[1], res.ref); await sauverEtat(); }
+      if (op.nom === 'saveCertificate') certifs++;
+      fait++; await sauverFile();
+    }
+    if (!erreur) {
+      attente(true, 'Synchronisation…', 'Lecture du tableau');
+      const d = await apiReseau('getData', []);
+      Object.assign(S, d, { today: aujourdhui() });
+      await sauverEtat();
+      try { localStorage.setItem('derniereSync', String(Date.now())); } catch (e) {}
+    }
+  } catch (e) { erreur = erreur || { message: e.message || String(e) }; }
+  finally { attente(false); syncEnCours = false; }
+  if (S.view === 'client' && !client()) S.view = 'list';
+  rendre(); majBadge();
+  if (erreur) return montrerErreurSync(erreur, fait);
+  toast(fait ? fait + ' modification' + (fait > 1 ? 's envoyées' : ' envoyée') + (certifs ? ' (dont ' + certifs + ' certificat' + (certifs > 1 ? 's' : '') + ')' : '') + ' · tableau à jour' : 'Tableau à jour');
+}
+function montrerErreurSync(err, fait) {
+  if (!CODE) return;   // code refusé : l'écran du code est affiché
+  const reseau = /connexion|réponse|fetch|network|HORS_LIGNE/i.test(err.message);
+  $('#modal').innerHTML = `<div class="voile" data-act="fermerVoile"><div class="feuille"><h3>Synchronisation interrompue</h3>
+    <p class="aide">${fait ? fait + ' modification' + (fait > 1 ? 's ont' : ' a') + ' bien été envoyée' + (fait > 1 ? 's' : '') + '. ' : ''}${err.op ? 'Blocage sur : <b>' + esc(err.op.libelle) + '</b>' : ''}</p>
+    <div class="alerte">${esc(reseau ? 'Le réseau a coupé. Rien n\'est perdu : réessaie quand la connexion est meilleure.' : err.message)}</div>
+    <div class="rang"><button class="btn b2" data-act="fermer">Fermer</button><button class="btn" data-act="synchro">Réessayer</button></div>
+    ${err.op && !reseau ? `<p style="text-align:center"><button class="lien" data-act="oublierOp" data-id="${esc(err.op.id)}">Abandonner cette modification</button></p>` : ''}</div></div>`;
+}
+function vueDetailSync() {
+  $('#modal').innerHTML = `<div class="voile" data-act="fermerVoile"><div class="feuille"><h3>En attente d'envoi</h3>
+    ${FILE.length ? FILE.map(o => `<div class="chg"><b>${esc(o.libelle)}</b><div class="av">${esc(new Date(o.quand).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }))}</div></div>`).join('') : '<p class="aide">Rien en attente.</p>'}
+    <div class="rang"><button class="btn b2" data-act="fermer">Fermer</button><button class="btn" data-act="synchro">⇅ Synchroniser</button></div></div></div>`;
+}
+
+/* ---------- Installation sur l'écran d'accueil ---------- */
+let invitationInstall = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); invitationInstall = e; const b = $('#btnInstall'); if (b) b.classList.remove('hidden'); });
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').then(reg => {
+    reg.addEventListener('updatefound', () => {
+      const n = reg.installing; if (!n) return;
+      n.addEventListener('statechange', () => { if (n.state === 'installed' && navigator.serviceWorker.controller)
+        toast('Nouvelle version de l\'application prête : ferme-la et rouvre-la pour l\'utiliser.'); });
+    });
+  }).catch(() => {});
+}
+
+function vueCode(message) {
+  S.view = 'code'; fermerModal();
+  $('#app').innerHTML = `<header><h1>Clients ramonage</h1></header><main>
+    <div class="bloc" style="margin-top:20px"><label class="ch${URL_APP ? ' hidden' : ''}">Adresse du serveur (lien reçu à l'installation)<input id="urlsrv" type="url" value="${esc(URL_APP)}" placeholder="https://script.google.com/macros/s/…/exec"></label><label class="ch">Code d'accès<input id="code" type="password" autocomplete="current-password" placeholder="Code écrit dans l'onglet Réglages"></label>
+    <p class="aide" id="codemsg">${esc(message || "Le code est celui de la ligne « Code d'accès de l'application » de l'onglet Réglages du tableau. Il est demandé une seule fois sur ce téléphone, ensuite l'application fonctionne même sans réseau.")}</p></div>
+    <button class="btn" style="display:block;width:100%;max-width:none;margin-top:16px" data-act="entrer">Entrer</button></main>`;
+}
+let tToast;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tToast); tToast = setTimeout(() => t.classList.remove('on'), 3500); }
+let tAttente = null;
+function attente(on, txt, detail) {
+  const a = $('#attente'); clearInterval(tAttente);
+  a.classList.toggle('hidden', !on); if (!on) return;
+  const debut = Date.now(), maj = () => { const sec = Math.round((Date.now() - debut) / 1000);
+    a.innerHTML = `<div>${esc(txt || 'Enregistrement…')}<small>${esc(detail || '')}${sec >= 3 ? (detail ? ' · ' : '') + sec + ' s' : ''}</small></div>`; };
+  maj(); tAttente = setInterval(maj, 1000);
+}
+async function action(txt, fn, detail) {
+  attente(true, txt, detail);
+  try { return await fn(); }
+  catch (e) { toast('Erreur : ' + (e && e.message ? e.message : e)); return null; }
+  finally { attente(false); }
+}
+const frDate = iso => { const p = String(iso || '').split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; };
+const fmtTel = t => { let d = String(t || '').replace(/\D/g, ''); if (d.length === 9) d = '0' + d; return d.length === 10 ? d.replace(/(\d\d)(?=\d)/g, '$1 ') : String(t || ''); };
+const telBrut = t => { let d = String(t || '').replace(/\D/g, ''); if (d.length === 9) d = '0' + d; return d; };
+const nombre = s => String(s || '').replace(/[^\d,.-]/g, '').replace(',', '.');
+const heure5 = h => { const m = String(h || '').match(/^(\d{1,2}):(\d{2})/); return m ? ('0' + m[1]).slice(-2) + ':' + m[2] : ''; };
+const sansAccent = s => String(s == null ? '' : s).normalize('NFC').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const classeStatut = s => ({'a planifier':'planifier','a rappeler':'rappeler','rdv fixe':'rdv','ok':'ok'}[sansAccent(s)] || '');
+
+// Générateur de QR code (mode octet, correction M, versions 1 à 20). Renvoie une matrice de booléens.
+function qrMatrice(texte) {
+  const ECC = [-1, 10, 16, 26, 18, 24, 16, 18, 22, 22, 26, 30, 22, 22, 24, 24, 28, 28, 26, 26, 26];
+  const BLOCS = [-1, 1, 1, 1, 2, 2, 4, 4, 4, 5, 5, 5, 8, 9, 9, 10, 10, 11, 13, 14, 16];
+  const octets = Array.from(new TextEncoder().encode(texte));
+  const brut = v => { let r = (16 * v + 128) * v + 64; if (v >= 2) { const n = Math.floor(v / 7) + 2; r -= (25 * n - 10) * n - 55; if (v >= 7) r -= 36; } return r; };
+  const donneesMax = v => Math.floor(brut(v) / 8) - ECC[v] * BLOCS[v];
+  let ver = 1;
+  for (; ver <= 20; ver++) if (4 + (ver < 10 ? 8 : 16) + octets.length * 8 <= donneesMax(ver) * 8) break;
+  if (ver > 20) throw new Error('Texte trop long pour le QR code');
+  // Flux de bits
+  const bits = [], ajout = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+  ajout(4, 4); ajout(octets.length, ver < 10 ? 8 : 16); octets.forEach(b => ajout(b, 8));
+  const cap = donneesMax(ver) * 8;
+  ajout(0, Math.min(4, cap - bits.length));
+  ajout(0, (8 - bits.length % 8) % 8);
+  for (let p = 0xEC; bits.length < cap; p ^= 0xEC ^ 0x11) ajout(p, 8);
+  const donnees = []; for (let i = 0; i < bits.length; i += 8) donnees.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  // Reed-Solomon
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--) { z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z & 0xFF; };
+  const deg = ECC[ver], gen = new Array(deg).fill(0); gen[deg - 1] = 1;
+  for (let i = 0, root = 1; i < deg; i++) { for (let j = 0; j < deg; j++) { gen[j] = mul(gen[j], root); if (j + 1 < deg) gen[j] ^= gen[j + 1]; } root = mul(root, 2); }
+  const reste = d => { const r = new Array(deg).fill(0); d.forEach(b => { const f = b ^ r.shift(); r.push(0); gen.forEach((g, i) => { r[i] ^= mul(g, f); }); }); return r; };
+  const nb = BLOCS[ver], total = Math.floor(brut(ver) / 8), courts = nb - total % nb, lgCourt = Math.floor(total / nb);
+  const blocs = []; let k = 0;
+  for (let i = 0; i < nb; i++) { const d = donnees.slice(k, k + lgCourt - deg + (i < courts ? 0 : 1)); k += d.length; const e = reste(d); if (i < courts) d.push(0); blocs.push(d.concat(e)); }
+  const final = [];
+  for (let i = 0; i < blocs[0].length; i++) blocs.forEach((b, j) => { if (i !== lgCourt - deg || j >= courts) final.push(b[i]); });
+  // Matrice
+  const T = ver * 4 + 17, M = [], F = [];
+  for (let i = 0; i < T; i++) { M.push(new Array(T).fill(false)); F.push(new Array(T).fill(false)); }
+  const fixe = (x, y, v) => { M[y][x] = v; F[y][x] = true; };
+  for (let i = 0; i < T; i++) { fixe(6, i, i % 2 === 0); fixe(i, 6, i % 2 === 0); }
+  const repere = (x, y) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) { const d = Math.max(Math.abs(dx), Math.abs(dy)), xx = x + dx, yy = y + dy; if (xx >= 0 && xx < T && yy >= 0 && yy < T) fixe(xx, yy, d !== 2 && d !== 4); } };
+  repere(3, 3); repere(T - 4, 3); repere(3, T - 4);
+  if (ver > 1) {
+    const n = Math.floor(ver / 7) + 2, pas = Math.ceil((ver * 4 + 4) / (n * 2 - 2)) * 2, pos = [6];
+    for (let p = T - 7; pos.length < n; p -= pas) pos.splice(1, 0, p);
+    pos.forEach((a, i) => pos.forEach((b, j) => { if ((i === 0 && j === 0) || (i === 0 && j === n - 1) || (i === n - 1 && j === 0)) return;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) fixe(a + dx, b + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }));
+  }
+  const format = masque => {
+    const d = (0 << 3) | masque; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+    const b = ((d << 10) | r) ^ 0x5412, bit = i => ((b >>> i) & 1) === 1;
+    for (let i = 0; i <= 5; i++) fixe(8, i, bit(i));
+    fixe(8, 7, bit(6)); fixe(8, 8, bit(7)); fixe(7, 8, bit(8));
+    for (let i = 9; i < 15; i++) fixe(14 - i, 8, bit(i));
+    for (let i = 0; i < 8; i++) fixe(T - 1 - i, 8, bit(i));
+    for (let i = 8; i < 15; i++) fixe(8, T - 15 + i, bit(i));
+    fixe(8, T - 8, true);
+  };
+  format(0);
+  if (ver >= 7) {
+    let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+    const b = (ver << 12) | r;
+    for (let i = 0; i < 18; i++) { const v = ((b >>> i) & 1) === 1, a = T - 11 + i % 3, c = Math.floor(i / 3); fixe(a, c, v); fixe(c, a, v); }
+  }
+  // Placement en zigzag
+  let i = 0;
+  for (let droite = T - 1; droite >= 1; droite -= 2) {
+    if (droite === 6) droite = 5;
+    for (let vert = 0; vert < T; vert++) for (let j = 0; j < 2; j++) {
+      const x = droite - j, haut = ((droite + 1) & 2) === 0, y = haut ? T - 1 - vert : vert;
+      if (!F[y][x] && i < final.length * 8) { M[y][x] = ((final[i >>> 3] >>> (7 - (i & 7))) & 1) === 1; i++; }
+    }
+  }
+  const masquer = m => { for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) { if (F[y][x]) continue;
+    const inv = [(x + y) % 2 === 0, y % 2 === 0, x % 3 === 0, (x + y) % 3 === 0, (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0,
+      x * y % 2 + x * y % 3 === 0, (x * y % 2 + x * y % 3) % 2 === 0, ((x + y) % 2 + x * y % 3) % 2 === 0][m]; if (inv) M[y][x] = !M[y][x]; } };
+  const penalite = () => {
+    let p = 0, noirs = 0;
+    const lignes = (get) => { for (let a = 0; a < T; a++) { let run = 1; const seq = [];
+      for (let b = 0; b < T; b++) { seq.push(get(a, b) ? 1 : 0); if (b > 0) { if (get(a, b) === get(a, b - 1)) { run++; if (run === 5) p += 3; else if (run > 5) p++; } else run = 1; } }
+      const s = seq.join(''); for (const motif of ['10111010000', '00001011101']) { let idx = s.indexOf(motif); while (idx >= 0) { p += 40; idx = s.indexOf(motif, idx + 1); } } } };
+    lignes((a, b) => M[a][b]); lignes((a, b) => M[b][a]);
+    for (let y = 0; y < T - 1; y++) for (let x = 0; x < T - 1; x++) { const c = M[y][x]; if (c === M[y][x + 1] && c === M[y + 1][x] && c === M[y + 1][x + 1]) p += 3; }
+    M.forEach(l => l.forEach(c => { if (c) noirs++; }));
+    p += Math.floor(Math.abs(noirs * 20 - T * T * 10) / (T * T)) * 10;
+    return p;
+  };
+  let meilleur = 0, min = Infinity;
+  for (let m = 0; m < 8; m++) { masquer(m); format(m); const p = penalite(); if (p < min) { min = p; meilleur = m; } masquer(m); }
+  masquer(meilleur); format(meilleur);
+  return M;
+}
+
+// Dessine le QR code dans un canvas (marge blanche de 4 modules).
+function qrCanvas(canvas, texte, taille) {
+  const M = qrMatrice(texte), n = M.length + 8, px = Math.max(1, Math.floor((taille || 480) / n));
+  canvas.width = canvas.height = n * px;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.fillStyle = '#000';
+  M.forEach((l, y) => l.forEach((c, x) => { if (c) ctx.fillRect((x + 4) * px, (y + 4) * px, px, px); }));
+  return canvas;
+}
+
+/* ================= État ================= */
+const S = { clients: [], interventions: [], lists: {}, cert: [], settings: {}, today: '', view: 'list', ref: null, tab: 'infos', q: '', filtre: 'Tous', photos: {} };
+const client = () => S.clients.find(c => c.ref === S.ref);
+const enAttente = c => sansAccent(c.demande) === 'a confirmer';
+
+const FORM = [
+  { t: 'Coordonnées', f: [['nom','Nom'],['prenom','Prénom'],['adresse','Adresse'],['cp','Code postal','num'],['ville','Ville'],['tel','Téléphone','tel'],['email','Email','email']] },
+  { t: 'Installation', f: [['typeAppareil',"Type d'appareil",'liste',"Type d'appareil"],['marque','Marque'],['modele','Modèle'],['serie','N° de série'],['puissance','Puissance (kW)','num'],['dateInstall',"Date d'installation",'date'],['typeConduit','Type de conduit','liste','Type de conduit'],['diametre','Diamètre du conduit (mm)','num'],['acces','Accès / particularités','zone']] },
+  { t: 'Suivi', f: [['dernier','Dernier ramonage','date'],['prochain','Prochain ramonage ou rendez-vous','date'],['heure','Heure du rendez-vous','heure'],['contacte','Client contacté','liste','Oui / Non'],['prestation','Prestation prévue','liste','Prestation'],['tarif','Tarif prévu (€)','num'],['remarques','Remarques','zone']] }
+];
+const LIBELLE = {}; const TYPE = {};
+FORM.forEach(g => g.f.forEach(f => { LIBELLE[f[0]] = f[1]; TYPE[f[0]] = f[2] || 'texte'; }));
+
+function valeurForm(c, k) {
+  const v = c ? c[k] : '';
+  switch (TYPE[k]) { case 'tel': return fmtTel(v); case 'num': return nombre(v); case 'heure': return heure5(v); default: return v || ''; }
+}
+function champ(c, f) {
+  const [k, lib, type, liste] = f, v = valeurForm(c, k), a = `data-k="${k}" data-o="${esc(v)}"`;
+  let ctl;
+  if (type === 'liste') {
+    const opts = (S.lists[liste] || []).slice(); if (v && opts.indexOf(v) < 0) opts.unshift(v);
+    ctl = `<select ${a}><option value=""></option>${opts.map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  } else if (type === 'zone') ctl = `<div class="avecmic"><textarea ${a}>${esc(v)}</textarea><button class="mic" data-act="dicter" type="button">🎤</button></div>`;
+  else {
+    const t = { date: 'date', heure: 'time', tel: 'tel', email: 'email' }[type] || 'text';
+    ctl = `<input ${a} type="${t}" value="${esc(v)}"${type === 'num' ? ' inputmode="decimal"' : ''} autocomplete="off">`;
+  }
+  return `<label class="ch">${esc(lib)}${ctl}</label>`;
+}
+const formulaire = c => FORM.map(g => `<h2>${g.t}</h2><div class="bloc">${g.f.map(f => champ(c, f)).join('')}</div>`).join('');
+function changements(racine) {
+  const ch = {};
+  $$('[data-k]', racine).forEach(el => { if (el.value !== el.dataset.o) ch[el.dataset.k] = el.value.trim(); });
+  return ch;
+}
+
+/* ================= Navigation ================= */
+function aller(view, plus) {
+  Object.assign(S, plus || {}, { view });
+  try { history.pushState({ view: S.view, ref: S.ref, tab: S.tab }, ''); } catch (e) {}
+  rendre(); window.scrollTo(0, 0);
+}
+window.addEventListener('popstate', e => {
+  const st = e.state || {}; S.view = st.view || 'list'; S.ref = st.ref || null; S.tab = st.tab || 'infos';
+  fermerModal(); rendre();
+});
+/* Copie du tableau sur le téléphone : l'application ne contacte Google qu'à la synchronisation. */
+const aujourdhui = () => { const d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+function memoriser() { sauverEtat(); }
+const majEnCours = false;
+async function charger() { if (!CODE || !URL_APP) return vueCode(); rendre(); }
+
+/* ================= Écrans ================= */
+function rendre() {
+  if (S.clients.length) memoriser();
+  const app = $('#app');
+  if (S.view === 'code') return;
+  if (S.view === 'client' && client()) app.innerHTML = vueClient();
+  else if (S.view === 'nouveau') app.innerHTML = vueNouveau();
+  else if (S.view === 'reglages') { app.innerHTML = vueReglages(); const q = $('#qrrdv'); if (q) try { qrCanvas(q, S.settings.urlRdv, 600); } catch (e) {} }
+  else if (S.view === 'agenda') { app.innerHTML = vueAgenda(); chargerAgenda(); }
+  else if (S.view === 'afacturer') app.innerHTML = vueAFacturer();
+  else { S.view = 'list'; app.innerHTML = vueListe(); }
+  if (S.view === 'client' && S.tab === 'certificat') { $$('canvas.sig').forEach(initSignature); reprendreBrouillon(); majTotal(); }
+  if (S.view === 'client' && S.tab === 'photos') chargerPhotos();
+}
+
+function filtrer() {
+  const q = sansAccent(S.q).trim();
+  return S.clients.filter(c => {
+    if (S.filtre === 'À confirmer') { if (!enAttente(c)) return false; }
+    else if (S.filtre !== 'Tous' && c.statut !== S.filtre) return false;
+    if (!q) return true;
+    return sansAccent([c.nom, c.prenom, c.ville, c.adresse, c.marque, c.ref, telBrut(c.tel), fmtTel(c.tel)].join(' ')).indexOf(q) >= 0;
+  });
+}
+function carteClient(c) {
+  const rdv = c.prochain ? (c.heure ? 'RDV le ' + frDate(c.prochain) + ' à ' + heure5(c.heure) : 'Prochain : ' + frDate(c.prochain)) : 'Pas de date';
+  return `<button class="carte" data-act="ouvrir" data-ref="${esc(c.ref)}">
+    <div class="haut"><b>${esc((c.nom + ' ' + c.prenom).trim())}</b>${enAttente(c) ? '<span class="st attente">Demande à confirmer</span>' : c.statut ? `<span class="st ${classeStatut(c.statut)}">${esc(c.statut)}</span>` : ''}</div>
+    <div class="l2">${esc([c.ville, c.typeAppareil, c.marque].filter(Boolean).join(' · '))}</div>
+    <div class="l2">${esc(rdv)}${c.contacte ? ' · Contacté : ' + esc(c.contacte) : ''}</div></button>`;
+}
+function listeHtml() {
+  const l = filtrer();
+  return l.length ? l.map(carteClient).join('') : '<div class="vide">Aucun client ne correspond.</div>';
+}
+function vueListe() {
+  const nbAtt = S.clients.filter(enAttente).length;
+  const filtres = (nbAtt ? ['À confirmer'] : []).concat(['Tous', 'À planifier', 'À rappeler', 'RDV fixé', 'OK']);
+  if (!nbAtt && S.filtre === 'À confirmer') S.filtre = 'Tous';
+  return `<header><h1>Clients<small>${S.clients.length} fiche${S.clients.length > 1 ? 's' : ''}</small><small class="maj${majEnCours ? '' : ' hidden'}">Mise à jour…</small></h1>
+    <button class="ib" data-act="afacturer" aria-label="À facturer" style="position:relative">€${aFacturer().length ? `<span class="pastille">${aFacturer().length}</span>` : ''}</button><button class="ib" data-act="agenda" aria-label="Agenda">📅</button><button class="ib" data-act="synchro" aria-label="Synchroniser" style="position:relative">⇅${FILE.length ? `<span class="pastille">${FILE.length}</span>` : ''}</button><button class="ib" data-act="reglages" aria-label="Réglages">⚙</button></header>
+  <main>${bandeauSync()}<input class="rech" id="rech" type="search" placeholder="Nom, ville, téléphone…" value="${esc(S.q)}">
+    <div class="puces">${filtres.map(f => `<button class="puce${f === S.filtre ? ' on' : ''}" data-act="filtre" data-f="${f}">${f}${f === 'À confirmer' ? ' (' + nbAtt + ')' : f !== 'Tous' ? ' (' + S.clients.filter(c => c.statut === f).length + ')' : ''}</button>`).join('')}</div>
+    ${nbAtt && S.filtre !== 'À confirmer' ? `<div class="demande" data-act="filtre" data-f="À confirmer"><b>${nbAtt} demande${nbAtt > 1 ? 's' : ''} de rendez-vous en ligne à confirmer</b><div class="l2" style="color:var(--gris);font-size:14px">Appuie ici pour les voir.</div></div>` : ''}
+    <div id="liste">${listeHtml()}</div></main>
+  <div class="barre"><button class="btn b2" data-act="nouveau">＋ Nouveau client</button><button class="btn" data-act="vocal">🎤 Commande vocale</button></div>`;
+}
+
+function vueClient() {
+  const c = client(), tel = telBrut(c.tel);
+  const adr = [c.adresse, c.cp, c.ville].filter(Boolean).join(' ');
+  const onglets = [['infos', 'Fiche'], ['photos', 'Photos'], ['certificat', 'Certificat'], ['historique', 'Historique']];
+  let corps, barre = '';
+  if (S.tab === 'photos') corps = vuePhotos(c);
+  else if (S.tab === 'certificat') corps = vueCertificat(c);
+  else if (S.tab === 'historique') corps = vueHistorique(c);
+  else { corps = `${bandeauDemande(c)}<div id="fiche">${formulaire(c)}</div>${c.dossier ? `<p><a class="lien" href="${esc(c.dossier)}" target="_blank">Ouvrir le dossier du client dans Drive</a></p>` : ''}`;
+    barre = '<div class="barre"><button class="btn b2" data-act="vocal">🎤 Commande vocale</button><button class="btn sauver hidden" data-act="sauver">Enregistrer</button></div>'; }
+  return `<header><button class="ib" data-act="retour" aria-label="Retour">←</button>
+    <h1>${esc((c.nom + ' ' + c.prenom).trim())}<small>${esc(c.ref)}${c.statut ? ' · ' + esc(c.statut) : ''}</small></h1></header>
+  <main><div class="actions">
+    <a class="${tel ? '' : 'off'}" href="tel:${tel}" target="_top"><span>📞</span>Appeler</a>
+    <a class="${tel ? '' : 'off'}" href="sms:${tel}" target="_top"><span>💬</span>SMS</a>
+    <a class="${adr ? '' : 'off'}" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(adr)}" target="_blank"><span>📍</span>Itinéraire</a>
+    <a class="${c.email ? '' : 'off'}" href="mailto:${esc(c.email)}" target="_top"><span>✉️</span>Mail</a></div>
+    <div class="onglets">${onglets.map(o => `<button class="${o[0] === S.tab ? 'on' : ''}" data-act="onglet" data-t="${o[0]}">${o[1]}</button>`).join('')}</div>
+    ${corps}</main>${barre}`;
+}
+
+function bandeauDemande(c) {
+  if (!enAttente(c)) return '';
+  const quand = c.prochain && c.heure ? jourLong(c.prochain) + ' à ' + heure5(c.heure).replace(':', 'h') : '';
+  return `<div class="demande"><b>Demande de rendez-vous en ligne</b>
+    <div style="margin-top:4px">${quand ? 'Créneau demandé : <b>' + esc(quand) + '</b> (réservé provisoirement dans l\'agenda).' : 'Aucun créneau choisi : client à rappeler. Fixe la date et l\'heure ci-dessous, enregistre, puis confirme.'}</div>
+    <div class="aide" style="margin:6px 0 0">${c.email ? 'Le client recevra un e-mail de confirmation.' : 'Pas d\'e-mail : préviens le client par SMS ou téléphone.'}</div>
+    <div class="rang"><button class="btn" data-act="confirmerDemande">Confirmer</button><button class="btn b2" data-act="refuserDemande">Refuser</button></div></div>`;
+}
+
+function vueNouveau() {
+  return `<header><button class="ib" data-act="retour" aria-label="Retour">←</button><h1>Nouveau client</h1></header>
+  <main><div id="fiche">${formulaire(null)}</div></main>
+  <div class="barre"><button class="btn" data-act="creer">Créer la fiche</button></div>`;
+}
+
+function vueReglages() {
+  const s = S.settings, ch = [['nom', "Nom de l'entreprise"], ['ei', "Nom de l'entrepreneur (EI)"], ['adresse', 'Adresse'], ['cpVille', 'Code postal et ville'], ['tel', 'Téléphone'], ['email', 'Email'], ['siret', 'SIRET'], ['ramoneur', 'Nom du ramoneur'], ['qualification', 'Qualification'], ['assurance', 'Assurance (compagnie et n° de contrat)'], ['mention', 'Mention en bas du certificat'], ['conditions', 'Conditions de paiement (factures non réglées)']];
+  return `<header><button class="ib" data-act="retour" aria-label="Retour">←</button><h1>Réglages</h1></header>
+    <div style="padding:12px 12px 0;max-width:720px;margin:0 auto"><button class="btn hidden" id="btnInstall" data-act="installer" style="display:block;width:100%;max-width:none">📲 Installer l'application sur l'écran d'accueil</button>
+    <p class="aide">Les réglages se modifient avec une connexion internet. Le reste de l'application fonctionne sans réseau : appuie sur ⇅ pour envoyer tes modifications au tableau.</p></div>
+  <main><p class="aide">Ces informations apparaissent en tête de chaque certificat. Elles sont enregistrées dans l'onglet « Réglages » du tableau.</p>
+    <div class="bloc" id="regl">${ch.map(c => `<label class="ch">${esc(c[1])}${c[0] === 'mention' ? `<textarea data-s="${c[0]}">${esc(s[c[0]])}</textarea>` : `<input data-s="${c[0]}" value="${esc(s[c[0]])}">`}</label>`).join('')}</div>
+    <p class="aide">« Nom de l'entrepreneur (EI) » : ton nom suivi de « EI », obligatoire sur les factures (ex. Jean DUPONT EI).</p>
+    <h2>Prise de rendez-vous en ligne</h2>
+    <div class="bloc" style="padding-top:10px">${s.urlRdv ? `<canvas class="qr" id="qrrdv"></canvas>
+      <p class="aide" style="text-align:center">QR code à faire scanner ou à imprimer pour tes nouveaux clients.</p>
+      <div class="lienrdv">${esc(s.urlRdv)}</div>
+      <div class="rang"><button class="btn b2" data-act="partagerLien">Partager le lien</button><button class="btn b2" data-act="telechargerQr">Télécharger le QR</button></div>
+      <p class="aide">Créneaux proposés : jours où ton agenda contient un événement « Journée ramonage », 8h30 / 10h00 / 13h00 / 14h30, rendez-vous de 1h30. Une demi-journée déjà entamée n'est proposée qu'aux clients à moins de 15 km.</p>
+      <button class="lien" data-act="changerCle">Changer le lien (l'ancien QR code ne fonctionnera plus)</button>` : '<p class="aide">Lien indisponible.</p>'}</div>
+    <p class="aide">Prochain numéro de certificat : ${esc(s.numero || '1')} · prochain numéro de facture : ${esc(s.numeroFacture || '1')}. Les rubriques du certificat et les listes de choix se modifient dans le tableau (onglets « Certificat » et « Listes »).</p></main>
+  <div class="barre"><button class="btn" data-act="sauverReglages">Enregistrer</button></div>`;
+}
+
+/* ---------- Agenda ---------- */
+const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+const MOIS_AFF = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const plusJours = (iso, n) => { const p = iso.split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2] + n)); return d.toISOString().slice(0, 10); };
+const jourLong = iso => { const p = iso.split('-').map(Number), d = new Date(Date.UTC(p[0], p[1] - 1, p[2])); return majuscule(JOURS[d.getUTCDay()]) + ' ' + p[2] + ' ' + MOIS_AFF[p[1] - 1]; };
+function vueAgenda() {
+  if (!S.agendaDebut) S.agendaDebut = S.today;
+  const lien = 'https://calendar.google.com/calendar/r?authuser=' + encodeURIComponent(String(S.settings.email || '').toLowerCase());
+  return `<header><button class="ib" data-act="retour" aria-label="Retour">←</button><h1>Agenda<small>${esc(jourLong(S.agendaDebut))} → ${esc(jourLong(plusJours(S.agendaDebut, 13)))}</small></h1></header>
+  <main><div class="rang" style="margin-top:0"><button class="btn b2" data-act="agendaPrec">‹ 2 semaines</button><button class="btn b2" data-act="agendaAuj">Aujourd'hui</button><button class="btn b2" data-act="agendaSuiv">2 semaines ›</button></div>
+    <div id="agenda"><div class="vide">Lecture de l'agenda…</div></div>
+    <p style="text-align:center"><a class="lien" href="${esc(lien)}" target="_blank">Ouvrir Google Agenda</a></p></main>`;
+}
+async function chargerAgenda() {
+  const debut = S.agendaDebut;
+  let l;
+  try { l = await api('agenda', debut, 14); } catch (e) { const z = $('#agenda'); if (z) z.innerHTML = `<div class="vide">Agenda illisible : ${esc(e.message || e)}</div>`; return; }
+  const z = $('#agenda'); if (!z || S.view !== 'agenda' || S.agendaDebut !== debut) return;
+  if (!l.length) { z.innerHTML = '<div class="vide">Aucun rendez-vous sur ces deux semaines.</div>'; return; }
+  const parJour = {}; l.forEach(e => { (parJour[e.jour] = parJour[e.jour] || []).push(e); });
+  z.innerHTML = Object.keys(parJour).sort().map(j => `<h2>${esc(jourLong(j))}${j === S.today ? ' · aujourd\'hui' : ''}</h2>` + parJour[j].map(e => {
+    const c = e.ref && S.clients.find(x => x.ref === e.ref);
+    return `<${c ? `button class="carte" data-act="ouvrir" data-ref="${esc(e.ref)}"` : 'div class="carte"'}><div class="haut"><b>${esc(e.debut ? e.debut + (e.fin ? ' – ' + e.fin : '') : 'Toute la journée')}</b>${c ? '<span class="st rdv">Fiche client</span>' : ''}</div>
+      <div class="l2" style="color:var(--encre);font-size:15px">${esc(e.titre)}</div>${e.lieu ? `<div class="l2">${esc(e.lieu)}</div>` : ''}</${c ? 'button' : 'div'}>`;
+  }).join('')).join('');
+}
+function toastAgenda(res, base) {
+  const a = res && res.agenda;
+  if (a === 'ok') toast(base + ' · RDV noté dans l\'agenda');
+  else if (a === 'supprime') toast(base + ' · RDV retiré de l\'agenda');
+  else if (a && a.indexOf('erreur') === 0) toast(base + ' · agenda non mis à jour (' + a + ')');
+  else toast(base);
+}
+
+/* ---------- Photos ---------- */
+function vuePhotos(c) {
+  const et = ['Installation', 'Avant ramonage', 'Après ramonage', 'Anomalie', 'Plaque signalétique', 'Conduit', 'Toiture'];
+  return `<div class="bloc"><label class="ch">Type de photo<select id="etiq">${et.map(e => `<option>${e}</option>`).join('')}</select></label>
+    <div class="rang"><button class="btn" data-act="photo" data-src="camera">📷 Prendre une photo</button><button class="btn b2" data-act="photo" data-src="galerie">Galerie</button></div>
+    <input type="file" id="fcam" accept="image/&#42;" capture="environment" class="hidden"><input type="file" id="fgal" accept="image/&#42;" multiple class="hidden"></div>
+    <div id="photos"><div class="vide">Chargement des photos…</div></div>`;
+}
+async function chargerPhotos() {
+  const ref = S.ref; S.photos[ref] = photosAffichees(ref); if (S.tab === 'photos') afficherPhotos(9);
+  try { S.photos[ref] = await api('listPhotos', ref); } catch (e) { S.photos[ref] = []; toast('Photos illisibles : ' + (e.message || e)); }
+  if (S.ref === ref && S.tab === 'photos') afficherPhotos(9);
+}
+function afficherPhotos(max) {
+  const l = S.photos[S.ref] || [], zone = $('#photos'); if (!zone) return;
+  if (!l.length) { zone.innerHTML = '<div class="vide">Aucune photo pour ce client.</div>'; return; }
+  zone.innerHTML = `<div class="grille">${l.slice(0, max).map(p => `<div class="ph" data-id="${esc(p.id)}">…<em>${esc(p.name.replace(/\.jpg$/i, '').replace(/^(\d{4})-(\d\d)-(\d\d)_[\d-]+_/, '$3/$2/$1 '))}</em><button data-act="supprPhoto" data-id="${esc(p.id)}">Suppr.</button></div>`).join('')}</div>
+    ${l.length > max ? `<p><button class="lien" data-act="plusPhotos" data-n="${max + 9}">Afficher plus (${l.length - max} autres)</button></p>` : ''}`;
+  (async () => { for (const p of l.slice(0, max)) { const d = $(`.ph[data-id="${p.id}"]`); if (!d) return;
+    try { const src = await api('getPhoto', S.ref, p.id); const cible = $(`.ph[data-id="${p.id}"]`); if (cible) { const a = document.createElement(p.url ? 'a' : 'span'); if (p.url) { a.href = p.url; a.target = '_blank'; } a.innerHTML = `<img alt="" src="${src}">`; cible.prepend(a); } } catch (e) {} } })();
+}
+/* Lecture robuste d'une photo : décodage direct, puis lecture classique ; si le téléphone donne un format
+   que le navigateur ne sait pas afficher (HEIC…), la photo d'origine est envoyée telle quelle. */
+function dessiner(src, w, h) {
+  const k = Math.min(1, 1600 / Math.max(w, h)), cv = document.createElement('canvas');
+  cv.width = Math.round(w * k); cv.height = Math.round(h * k); cv.getContext('2d').drawImage(src, 0, 0, cv.width, cv.height);
+  return cv.toDataURL('image/jpeg', 0.82);
+}
+const lireDataUrl = f => new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ko(r.error); r.readAsDataURL(f); });
+async function reduire(fichier) {
+  if (window.createImageBitmap) {
+    try { const bm = await createImageBitmap(fichier, { imageOrientation: 'from-image' }); const d = dessiner(bm, bm.width, bm.height); if (bm.close) bm.close(); return d; } catch (e) {}
+  }
+  let brut = '';
+  try {
+    brut = await lireDataUrl(fichier);
+    return await new Promise((ok, ko) => { const img = new Image(); img.onload = () => ok(dessiner(img, img.naturalWidth, img.naturalHeight)); img.onerror = ko; img.src = brut; });
+  } catch (e) {}
+  if (!brut) throw new Error('photo impossible à lire sur ce téléphone');
+  if (fichier.size > 12 * 1024 * 1024) throw new Error('photo trop lourde (plus de 12 Mo)');
+  const ext = (fichier.name.split('.').pop() || '').toLowerCase();
+  const type = /^image\//.test(fichier.type) ? fichier.type : 'image/' + (ext === 'heic' || ext === 'heif' ? ext : 'jpeg');
+  return brut.replace(/^data:[^;]*;/, 'data:' + type + ';');   // envoi de l'original
+}
+async function envoyerPhotos(fichiers) {
+  const ref = S.ref, etiq = $('#etiq').value, echecs = []; let n = 0;
+  await action('Enregistrement des photos…', async () => {
+    for (const f of fichiers) {
+      try { const data = await reduire(f); S.photos[ref] = await api('uploadPhoto', ref, data, etiq); n++; }
+      catch (e) { echecs.push((f.name || 'photo') + ' : ' + (e.message || e)); }
+    }
+  });
+  if (echecs.length) toast(echecs.length + ' photo' + (echecs.length > 1 ? 's non envoyées' : ' non envoyée') + ' — ' + echecs[0]);
+  else if (n) toast(n + ' photo' + (n > 1 ? 's gardées' : ' gardée') + ' sur le téléphone : envoi à la synchronisation');
+  afficherPhotos(9);
+}
+
+/* ---------- Certificat ---------- */
+function defautRubrique(r, c) {
+  const lib = sansAccent(r.label);
+  if (lib.indexOf('combustible') === 0) { const t = sansAccent(c.typeAppareil); if (t.indexOf('granule') >= 0) return r.choix.find(x => sansAccent(x).indexOf('granule') >= 0) || r.defaut; if (t.indexOf('bois') >= 0 || t.indexOf('cheminee') >= 0) return r.choix.find(x => sansAccent(x).indexOf('bois') === 0) || r.defaut; }
+  if ((lib.indexOf('conduit ramone') === 0 || lib.indexOf('conduit de fumee') === 0) && c.typeConduit) return c.typeConduit;
+  return r.defaut;
+}
+function vueCertificat(c) {
+  const s = S.settings, manque = !s.nom || !s.siret;
+  const sel = (id, liste, v, vide) => `<select id="${id}">${vide ? '<option value=""></option>' : ''}${(liste || []).map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  const ctlDef = S.controle || { gravites: [], nc: [], anomalies: [], conseils: [], inspections: [] };
+  const caseL = (cls, attrs, label, extra) => `<div class="rub ${cls}" ${attrs}><label class="tt"><input type="checkbox" data-act="cocher"><span>${label}</span></label>${extra ? `<div class="corps hidden">${extra}</div>` : ''}</div>`;
+  const ncHtml = ctlDef.nc.map(g => `<details class="grp"><summary>${esc(g.g)} <span class="nbg"></span></summary>` + g.items.map(it => caseL('nc', `data-n="${it[0]}"`, esc(it[1]),
+    `<select class="plein ng">${ctlDef.gravites.map((x, k) => `<option${k === 1 ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select><input class="plein nd" placeholder="Précision (facultatif)" style="margin-top:6px">`)).join('') + '</details>').join('');
+  const anHtml = ctlDef.anomalies.map((a, k) => caseL('an', `data-k="${k}"`, esc(a))).join('');
+  const csHtml = ctlDef.conseils.map((a, k) => caseL('cs', `data-k="${k}"`, esc(a))).join('') + '<div class="gr">Faire réaliser une inspection approfondie</div>' +
+    ctlDef.inspections.map((a, k) => caseL('ins', `data-k="${k}"`, esc(a), '<input class="plein idt" placeholder="Précision (facultatif)">')).join('');
+  const rub = S.cert.map((r, i) => {
+    const d = defautRubrique(r, c), opts = r.choix.slice(); if (d && opts.indexOf(d) < 0) opts.unshift(d);
+    return `<div class="rub" data-i="${i}"><label class="tt">${r.fixe ? '' : '<input type="checkbox" data-act="cocher">'}<span>${esc(r.label)}</span>${r.fixe ? '<span class="fx">toujours</span>' : ''}</label>
+      <div class="corps${r.fixe ? '' : ' hidden'}">${opts.length ? `<select class="plein rc">${r.fixe && !d ? '<option value=""></option>' : ''}${opts.map(o => `<option${o === d ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>` : ''}
+      <div class="avecmic"><textarea class="plein rd" placeholder="${sansAccent(r.label).indexOf('anomalie') === 0 ? 'Détail de l\'anomalie' : 'Détails (facultatif)'}" style="min-height:52px"></textarea><button class="mic" data-act="dicter" type="button">🎤</button></div></div></div>`;
+  });
+  const rubFixes = rub.filter((h, i) => S.cert[i].fixe).join(''), rubOpt = rub.filter((h, i) => !S.cert[i].fixe).join(''), ouvrirOpt = false;
+  const dernierAn = String(c.dernier || '').slice(0, 4);
+  return `<div id="cert">${manque ? '<div class="alerte">Nom de l\'entreprise ou SIRET non renseigné : ce certificat est un essai. À compléter dans ⚙ Réglages.</div>' : ''}
+    <h2>Intervention</h2><div class="bloc">
+      <label class="ch">Date<input id="cdate" type="date" value="${esc(S.today)}"></label>
+      <label class="ch">Prestation${sel('cprest', S.lists['Prestation'], c.prestation || 'Ramonage')}</label>
+      <label class="ch">Type d'appareil<input id="ctype" value="${esc(c.typeAppareil)}"></label>
+      <label class="ch">Marque<input id="cmarque" value="${esc(c.marque)}"></label>
+      <label class="ch">Modèle<input id="cmodele" value="${esc(c.modele)}"></label>
+      <label class="ch">Lieu des travaux (si différent de l'adresse)<input id="clieu"></label>
+      <label class="ch">Logement de plus de 2 ans<select id="c2ans"><option value=""></option><option>Oui</option><option>Non</option></select></label>
+      <label class="ch">Année du dernier ramonage<input id="cdern" inputmode="numeric" maxlength="4" value="${esc(dernierAn)}"></label></div>
+    <h2>Rubriques du certificat</h2><div class="bloc">${rubFixes}</div>
+    <p class="aide" style="margin-top:14px">Ouvre une section pour cocher. Sur le certificat, seules les cases cochées apparaissent.</p>
+    ${rubOpt ? `<details class="bloc sec" data-sec="opt"${ouvrirOpt ? ' open' : ''}><summary>Rubriques facultatives <span class="nb"></span></summary>${rubOpt}</details>` : ''}
+    <details class="bloc sec" data-sec="nc"><summary>Non-conformités constatées <span class="nb"></span></summary><p class="aide">Coche ce que tu as constaté, puis choisis la gravité. La synthèse se fait toute seule.</p>${ncHtml}</details>
+    <details class="bloc sec" data-sec="an"><summary>Anomalies observées lors du ramonage <span class="nb"></span></summary>${anHtml}</details>
+    <details class="bloc sec" data-sec="cs"><summary>Conseils du ramoneur <span class="nb"></span></summary>${csHtml}</details>
+    <h2>Commentaires (imprimés)</h2><div class="bloc"><div class="avecmic"><textarea class="plein" id="ccom" style="min-height:70px"></textarea><button class="mic" data-act="dicter" type="button">🎤</button></div></div>
+    <h2>Règlement (non imprimé)</h2><div class="bloc">
+      <label class="rub tt" style="display:flex;gap:10px;font-weight:600;border:0;padding:10px 0 0"><input type="checkbox" id="cfact" checked style="width:24px;height:24px;accent-color:var(--feu)"><span>Établir la facture</span></label>
+      <div id="fact"><div class="aide" style="display:grid;grid-template-columns:1fr 56px 84px;gap:6px;margin:6px 0 0"><span>Désignation</span><span>Qté</span><span>Prix (€)</span></div>
+        <div id="flignes">${ligneFacture(designationDefaut(c), 1, nombre(c.tarif))}</div>
+        <button class="lien" data-act="ajouterLigne" type="button">+ Ajouter une ligne</button>
+        <p class="aide" id="ftotal"></p></div>
+      <label class="ch hidden" id="ltarif">Tarif (€)<input id="ctarif" inputmode="decimal" value="${esc(nombre(c.tarif))}"></label>
+      <label class="ch">Paiement${sel('cpaie', S.lists['Paiement'], '', true)}</label>
+      <label class="ch">Mode de paiement${sel('cmode', S.lists['Mode de paiement'], '', true)}</label>
+      <label class="ch">Remarque pour le suivi<div class="avecmic"><textarea id="crem"></textarea><button class="mic" data-act="dicter" type="button">🎤</button></div></label></div>
+    <h2>Signature du client</h2><label class="rub tt" style="display:flex;gap:10px;border:0;padding:0 0 8px"><input type="checkbox" id="cabs" style="width:22px;height:22px;accent-color:var(--feu)"><span>Client absent</span></label><canvas class="sig" id="sigC"></canvas><button class="lien" data-act="effacerSig" data-c="sigC">Effacer</button>
+    <h2>Signature du ramoneur</h2><canvas class="sig" id="sigR"></canvas><button class="lien" data-act="effacerSig" data-c="sigR">Effacer</button>
+    <div class="bloc" style="margin-top:14px;padding-top:12px"><label class="rub tt" style="display:flex;gap:10px;font-weight:600"><input type="checkbox" id="cmail" style="width:24px;height:24px;accent-color:var(--feu)"${c.email ? ' checked' : ' disabled'}>
+      <span>Envoyer le PDF au client par mail${c.email ? ' (' + esc(c.email) + ')' : ' : pas d\'email sur la fiche'}</span></label></div>
+    <p class="aide" id="infobr" style="text-align:center;margin-top:16px"></p>
+    <button class="btn b2" style="display:block;width:100%;max-width:none;margin-top:8px" data-act="sauverBrouillon" type="button">Enregistrer le brouillon</button>
+    <button class="btn" style="display:block;width:100%;max-width:none;margin-top:10px" data-act="verifierCert" type="button">Aperçu avant de générer</button>
+    <p class="aide" style="text-align:center">Rien n'est créé tant que tu n'as pas appuyé sur « Générer » dans l'aperçu.</p></div>`;
+}
+function designationDefaut(c) {
+  return [c.prestation || 'Ramonage', c.typeAppareil, [c.marque, c.modele].filter(Boolean).join(' ')].filter(Boolean).join(' – ');
+}
+function ligneFacture(d, q, pu) {
+  return `<div class="fl" style="display:grid;grid-template-columns:1fr 56px 84px;gap:6px;margin-top:6px"><input class="plein fd" value="${esc(d)}" placeholder="Désignation" style="margin:0"><input class="plein fq" inputmode="decimal" value="${esc(q)}" style="margin:0"><input class="plein fp" inputmode="decimal" value="${esc(pu)}" placeholder="0" style="margin:0"></div>`;
+}
+const euros = n => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',') + ' €';
+function lignesFacture() {
+  return $$('#flignes .fl').map(l => ({ designation: $('.fd', l).value.trim(), qte: $('.fq', l).value.trim() || '1', pu: $('.fp', l).value.trim() }))
+    .filter(l => l.designation || l.pu);
+}
+function totalFacture() {
+  return lignesFacture().reduce((s, l) => s + (Number(l.qte.replace(',', '.')) || 0) * (Number(l.pu.replace(',', '.')) || 0), 0);
+}
+function majTotal() { const t = $('#ftotal'); if (t) t.textContent = 'Total : ' + euros(totalFacture()) + ' · TVA non applicable, art. 293 B du CGI'; }
+function initSignature(cv) {
+  const r = window.devicePixelRatio || 1; cv.width = cv.clientWidth * r; cv.height = cv.clientHeight * r;
+  const ctx = cv.getContext('2d'); ctx.scale(r, r); ctx.lineWidth = 2.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = '#10151c';
+  let trace = false; cv.dataset.vide = '1';
+  const pt = e => { const b = cv.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
+  cv.onpointerdown = e => { trace = true; cv.setPointerCapture(e.pointerId); const [x, y] = pt(e); ctx.beginPath(); ctx.moveTo(x, y); e.preventDefault(); };
+  cv.onpointermove = e => { if (!trace) return; const [x, y] = pt(e); ctx.lineTo(x, y); ctx.stroke(); cv.dataset.vide = ''; e.preventDefault(); };
+  cv.onpointerup = cv.onpointercancel = () => { if (trace) brouillonLocalPlusTard(); trace = false; };
+}
+const signature = id => { const cv = $('#' + id); return cv && !cv.dataset.vide ? cv.toDataURL('image/png') : ''; };
+/* ===== Brouillon du certificat : copie automatique sur l'appareil + enregistrement dans le tableau (bouton) ===== */
+const CLE_BR = ref => 'brouillon_' + ref;
+function etatCertificat() {
+  const v = id => { const e = $('#' + id); return e ? (e.type === 'checkbox' ? e.checked : e.value) : ''; };
+  return { t: Date.now(), date: v('cdate'), prest: v('cprest'), type: v('ctype'), marque: v('cmarque'), modele: v('cmodele'),
+    rub: $$('#cert .rub[data-i]').map(el => { const r = S.cert[Number(el.dataset.i)], c = $('input[type=checkbox]', el);
+      return { l: r.label, c: c ? c.checked : true, v: $('.rc', el) ? $('.rc', el).value : '', d: $('.rd', el).value }; }),
+    fact: v('cfact'), lignes: $$('#flignes .fl').map(l => [$('.fd', l).value, $('.fq', l).value, $('.fp', l).value]),
+    tarif: v('ctarif'), paie: v('cpaie'), mode: v('cmode'), rem: v('crem'), mail: v('cmail'), sigC: signature('sigC'), sigR: signature('sigR'), ctl: lireControle() };
+}
+function appliquerEtat(e) {
+  const met = (id, x) => { const el = $('#' + id); if (!el || x == null) return; if (el.type === 'checkbox') el.checked = !!x; else el.value = x; };
+  met('cdate', e.date); met('cprest', e.prest); met('ctype', e.type); met('cmarque', e.marque); met('cmodele', e.modele);
+  (e.rub || []).forEach(x => {
+    const el = $$('#cert .rub[data-i]').find(r => S.cert[Number(r.dataset.i)].label === x.l); if (!el) return;
+    const c = $('input[type=checkbox]', el); if (c) { c.checked = !!x.c; $('.corps', el).classList.toggle('hidden', !x.c); }
+    const sel = $('.rc', el);
+    if (sel && x.v != null) { if (x.v && !Array.from(sel.options).some(o => o.value === x.v)) sel.insertAdjacentHTML('afterbegin', `<option>${esc(x.v)}</option>`); sel.value = x.v; }
+    $('.rd', el).value = x.d || '';
+  });
+  appliquerControle(e.ctl);
+  majCompteurs();
+  met('cfact', e.fact); $('#fact').classList.toggle('hidden', !e.fact); $('#ltarif').classList.toggle('hidden', !!e.fact);
+  if (e.lignes && e.lignes.length) $('#flignes').innerHTML = e.lignes.map(l => ligneFacture(l[0], l[1], l[2])).join('');
+  met('ctarif', e.tarif); met('cpaie', e.paie); met('cmode', e.mode); met('crem', e.rem); if (!$('#cmail').disabled) met('cmail', e.mail);
+  [['sigC', e.sigC], ['sigR', e.sigR]].forEach(([id, src]) => { if (!src) return; const cv = $('#' + id), img = new Image();
+    img.onload = () => { const ctx = cv.getContext('2d'), r = window.devicePixelRatio || 1; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(img, 0, 0, cv.width, cv.height); ctx.restore(); cv.dataset.vide = ''; }; img.src = src; });
+}
+function brouillonLocal(ref) { try { return JSON.parse(localStorage.getItem(CLE_BR(ref)) || 'null'); } catch (e) { return null; } }
+function memoriserBrouillon() { if (!$('#cert') || !S.ref) return; try { localStorage.setItem(CLE_BR(S.ref), JSON.stringify(etatCertificat())); } catch (e) {} }
+let tBrouillon = null;
+function brouillonLocalPlusTard() { clearTimeout(tBrouillon); tBrouillon = setTimeout(memoriserBrouillon, 500); }
+function oublierBrouillon(ref) { try { localStorage.removeItem(CLE_BR(ref)); } catch (e) {} if (S.brouillons) delete S.brouillons[ref]; }
+const quand = t => { const d = new Date(t); return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit' }) + ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); };
+function reprendreBrouillon() {
+  const loc = brouillonLocal(S.ref), srv = S.brouillons && S.brouillons[S.ref];
+  const e = [loc, srv].filter(Boolean).sort((a, b) => b.t - a.t)[0];
+  if (e) { appliquerEtat(e); $('#infobr').innerHTML = `Brouillon repris (${esc(quand(e.t))}). <button class="lien" data-act="effacerBrouillon" type="button">Repartir de zéro</button>`; }
+}
+async function sauverBrouillon() {
+  const e = etatCertificat(); memoriserBrouillon();
+  const sansSig = Object.assign({}, e, { sigC: '', sigR: '' });
+  const res = await action('Enregistrement du brouillon…', () => api('saveBrouillon', S.ref, sansSig));
+  if (res == null) return;
+  S.brouillons = S.brouillons || {}; S.brouillons[S.ref] = sansSig;
+  $('#infobr').innerHTML = `Brouillon enregistré le ${esc(quand(e.t))}. <button class="lien" data-act="effacerBrouillon" type="button">Repartir de zéro</button>`;
+  toast('Brouillon gardé : il ira dans le tableau à la prochaine synchronisation');
+}
+
+function majCompteurs() {
+  $$('#cert details.sec, #cert details.grp').forEach(d => {
+    const n = $$('.rub input[type=checkbox]', d).filter(c => c.checked).length, b = $(':scope > summary .nb, :scope > summary .nbg', d);
+    if (b) b.textContent = n ? (d.classList.contains('grp') ? '(' + n + ')' : n) : '';
+  });
+}
+function lireControle() {
+  const coche = el => { const c = $('input[type=checkbox]', el); return c && c.checked; }, d = S.controle || {};
+  return { lieu: ($('#clieu') || {}).value || '', plus2ans: ($('#c2ans') || {}).value || '', dernierAnnee: (($('#cdern') || {}).value || '').trim(),
+    nc: $$('#cert .nc').filter(coche).map(el => ({ n: Number(el.dataset.n), g: $('.ng', el).value, d: $('.nd', el).value.trim() })),
+    anomalies: $$('#cert .an').filter(coche).map(el => d.anomalies[Number(el.dataset.k)]),
+    conseils: $$('#cert .cs').filter(coche).map(el => d.conseils[Number(el.dataset.k)]),
+    inspections: $$('#cert .ins').filter(coche).map(el => ({ l: d.inspections[Number(el.dataset.k)], d: $('.idt', el).value.trim() })),
+    commentaires: (($('#ccom') || {}).value || '').trim(), clientAbsent: !!($('#cabs') && $('#cabs').checked) };
+}
+function appliquerControle(x) {
+  if (!x) return;
+  const met = (id, v) => { const el = $('#' + id); if (el && v != null) { if (el.type === 'checkbox') el.checked = !!v; else el.value = v; } };
+  met('clieu', x.lieu); met('c2ans', x.plus2ans); met('cdern', x.dernierAnnee); met('ccom', x.commentaires); met('cabs', x.clientAbsent);
+  const cocher = (el, on) => { const c = $('input[type=checkbox]', el); c.checked = on; const co = $('.corps', el); if (co) co.classList.toggle('hidden', !on); };
+  $$('#cert .nc').forEach(el => { const v = (x.nc || []).find(z => z.n === Number(el.dataset.n)); cocher(el, !!v); if (v) { $('.ng', el).value = v.g; $('.nd', el).value = v.d || ''; } });
+  const d = S.controle || {};
+  $$('#cert .an').forEach(el => cocher(el, (x.anomalies || []).indexOf(d.anomalies[Number(el.dataset.k)]) >= 0));
+  $$('#cert .cs').forEach(el => cocher(el, (x.conseils || []).indexOf(d.conseils[Number(el.dataset.k)]) >= 0));
+  $$('#cert .ins').forEach(el => { const v = (x.inspections || []).find(z => z.l === d.inspections[Number(el.dataset.k)]); cocher(el, !!v); if (v) $('.idt', el).value = v.d || ''; });
+}
+function lireCertificat() {
+  const rubriques = [];
+  $$('#cert .rub[data-i]').forEach(el => {
+    const r = S.cert[Number(el.dataset.i)], coche = $('input[type=checkbox]', el);
+    if (!r.fixe && !(coche && coche.checked)) return;
+    const choix = $('.rc', el) ? $('.rc', el).value : '', details = $('.rd', el).value.trim();
+    if (!r.fixe && !choix && !details) return;
+    rubriques.push({ label: r.label, choix, details });
+  });
+  return { ref: S.ref, date: $('#cdate').value, prestation: $('#cprest').value,
+    appareil: { type: $('#ctype').value.trim(), marque: $('#cmarque').value.trim(), modele: $('#cmodele').value.trim() },
+    rubriques, tarif: $('#cfact').checked ? String(totalFacture()) : $('#ctarif').value.trim(), paiement: $('#cpaie').value, mode: $('#cmode').value, remarques: $('#crem').value.trim(),
+    facture: $('#cfact').checked ? { lignes: lignesFacture() } : null,
+    sigClient: signature('sigC'), sigRamoneur: signature('sigR'), envoyerMail: $('#cmail').checked, controle: lireControle() };
+}
+async function verifierCertificat() {
+  const p = controlerCertificat(); if (!p) return;
+  let doc = null;
+  if (navigator.onLine) doc = await action('Préparation de l\'aperçu…', () => api('apercuCertificat', p));
+  if (!doc) {
+    $('#modal').innerHTML = `<div class="voile" data-act="fermerVoile"><div class="feuille"><h3>Enregistrer le certificat ?</h3>
+      <p class="aide">${navigator.onLine ? 'Aperçu indisponible pour le moment.' : 'Pas de réseau : l\'aperçu n\'est pas disponible.'} Le certificat${p.facture ? ' et la facture seront créés' : ' sera créé'} (numéro, PDF${p.envoyerMail ? ', envoi par mail' : ''}) à la prochaine synchronisation.</p>
+      <div class="chg"><b>${esc(nomDe(p.ref))}</b><div class="av">${esc(frDate(p.date))} · ${esc(p.prestation)} · ${p.rubriques.length} rubriques${p.facture ? ' · facture ' + esc(euros(totalFacture())) : ''}</div></div>
+      <div class="rang"><button class="btn b2" data-act="fermer">Modifier</button><button class="btn" data-act="certifier">Enregistrer</button></div></div></div>`;
+    return;
+  }
+  const page = (html, titre) => `<div class="page"><span>${titre}</span><iframe sandbox="allow-same-origin" srcdoc="${esc('<style>body{padding:38px 42px!important}</style>' + html)}"></iframe></div>`;
+  $('#modal').innerHTML = `<div class="apercu"><header><button class="ib" data-act="fermer" aria-label="Retour">←</button><h1>Aperçu<small>Vérifie avant de générer</small></h1></header>
+    <div class="pages">${page(doc.certificat, 'Certificat')}${doc.facture ? page(doc.facture, 'Facture') : ''}
+    <p style="color:#fff;font-size:13px;text-align:center;margin:0">Les numéros affichés seront attribués à la génération. ${p.envoyerMail ? 'Envoi par mail à ' + esc(client().email) + '.' : ''}</p></div>
+    <div class="barre"><button class="btn b2" data-act="fermer">Modifier</button><button class="btn" data-act="certifier">Générer</button></div></div>`;
+  ajusterApercu();
+}
+function ajusterApercu() {
+  $$('.apercu .page').forEach(pg => {
+    const l = Math.min(pg.parentElement.clientWidth - 4, 794), k = l / 794, f = $('iframe', pg);
+    pg.style.width = l + 'px'; f.style.transform = 'scale(' + k + ')';
+    const h = () => { let H = 1123; try { H = Math.max(1123, f.contentDocument.documentElement.scrollHeight); } catch (e) {} f.style.height = H + 'px'; pg.style.height = Math.ceil(H * k) + 'px'; };
+    h(); f.addEventListener('load', h);
+  });
+}
+window.addEventListener('resize', () => { if ($('.apercu')) ajusterApercu(); });
+function controlerCertificat() {
+  const p = lireCertificat();
+  if (!p.date) return toast('Indique la date de l\'intervention.');
+  const vide = p.rubriques.find(r => S.cert.find(x => x.label === r.label && x.fixe) && !r.choix && !r.details);
+  if (p.facture) {
+    if (!p.facture.lignes.length || p.facture.lignes.some(l => !l.designation)) return toast('Facture : chaque ligne doit avoir une désignation.');
+    if (!(totalFacture() > 0)) return toast('Facture : indique un prix, ou décoche « Établir la facture ».');
+  }
+  const anom = p.rubriques.find(r => sansAccent(r.label).indexOf('anomalie') === 0 && r.choix && sansAccent(r.choix) !== 'aucune' && !r.details);
+  if (!vide && anom) { const el = $$('#cert .rub[data-i]').find(x => S.cert[Number(x.dataset.i)].label === anom.label); if (el) { el.scrollIntoView({ block: 'center' }); $('.rd', el).focus(); } return toast('Décris l\'anomalie constatée.'); }
+  if (vide) { const el = $$('#cert .rub[data-i]').find(x => S.cert[Number(x.dataset.i)].label === vide.label); if (el) el.scrollIntoView({ block: 'center' }); return toast('Rubrique à compléter : ' + vide.label); }
+  return p;
+}
+let certEnCours = false;
+async function certifier() {
+  if (certEnCours) return;
+  const p = controlerCertificat(); if (!p) return;
+  fermerModal(); certEnCours = true;
+  let res;
+  try { res = await action(p.facture ? 'Création du certificat et de la facture…' : 'Création du certificat…', () => api('saveCertificate', p), 'Ne ferme pas l\'application'); }
+  finally { certEnCours = false; }
+  if (!res) return;
+  if (res.enAttente) {
+    S.clients = res.clients; S.interventions = res.interventions; oublierBrouillon(p.ref);
+    $('main').innerHTML = `<div class="ok-cert"><h3 style="margin:0 0 6px">Certificat enregistré sur le téléphone</h3>
+      <p style="margin:0 0 12px">Il sera créé dans le tableau (numéro, PDF${p.facture ? ', facture' : ''}${p.envoyerMail ? ', envoi par mail' : ''}) à la prochaine synchronisation.</p>
+      <button class="btn" style="display:block;width:100%;max-width:none" data-act="synchro">⇅ Synchroniser maintenant</button></div>
+      <p style="text-align:center"><button class="lien" data-act="onglet" data-t="historique">Voir l'historique du client</button></p>`;
+    const b = $('.barre'); if (b) b.remove(); window.scrollTo(0, 0); return;
+  }
+  S.clients = res.clients; S.interventions = res.interventions; oublierBrouillon(p.ref);
+  if (S.settings.numero) S.settings.numero = String((parseInt(S.settings.numero, 10) || 1) + 1);
+  $('main').innerHTML = `<div class="ok-cert"><h3 style="margin:0 0 6px">Certificat n° ${esc(res.numero)} enregistré</h3>
+    <p style="margin:0 0 12px">Rangé dans le dossier du client et ajouté à l'onglet Interventions.${res.envoye ? '<br>Envoyé au client par mail.' : ''}</p>
+    <a class="btn sombre" style="display:block;text-decoration:none" href="${esc(res.url)}" target="_blank">Ouvrir le certificat</a>
+    ${res.factureUrl ? `<a class="btn" style="display:block;text-decoration:none;margin-top:10px" href="${esc(res.factureUrl)}" target="_blank">Ouvrir la facture n° ${esc(res.factureNumero)}</a>` : ''}</div>
+    <p style="text-align:center"><button class="lien" data-act="onglet" data-t="historique">Voir l'historique du client</button></p>`;
+  const b = $('.barre'); if (b) b.remove(); window.scrollTo(0, 0);
+}
+
+/* ---------- Historique ---------- */
+function vueHistorique(c) {
+  const l = S.interventions.filter(i => i.ref === c.ref).sort((a, b) => a.date < b.date ? 1 : -1);
+  if (!l.length) return '<div class="vide">Aucune intervention enregistrée pour ce client.</div>';
+  return l.map(i => `<div class="carte"${i.enAttente ? ' style="border-color:var(--bleu)"' : ''}><div class="haut"><b>${esc(frDate(i.date))} · ${esc(i.prestation || 'Intervention')}${i.enAttente ? ' <span class="st" style="background:var(--bleu);color:#fff">à synchroniser</span>' : ''}</b>${i.paiement ? `<span class="st ${sansAccent(i.paiement) === 'paye' ? 'ok' : 'planifier'}">${esc(i.paiement)}</span>` : ''}</div>
+    <div class="l2">${esc([i.tarif, i.mode, i.numero ? 'Certificat ' + i.numero : (i.certificat ? 'Certificat : ' + i.certificat : ''), i.facture ? 'Facture ' + i.facture : ''].filter(Boolean).join(' · '))}</div>
+    ${i.encaissement ? `<div class="l2">Encaissé le ${esc(frDate(i.encaissement))}</div>` : ''}
+    ${i.anomalies ? `<div class="l2">Anomalies : ${esc(i.anomalies)}</div>` : ''}${i.remarques ? `<div class="l2">${esc(i.remarques)}</div>` : ''}
+    ${/^https?:/.test(i.lien) ? `<a class="lien" href="${esc(i.lien)}" target="_blank">Ouvrir le certificat</a>` : ''}
+    ${/^https?:/.test(i.lienFacture) ? ` · <a class="lien" href="${esc(i.lienFacture)}" target="_blank">Ouvrir la facture</a>` : ''}
+    ${sansAccent(i.paiement) !== 'paye' ? `<p style="margin:8px 0 0"><button class="btn b2" style="max-width:none;width:100%" data-act="encaisser" data-row="${esc(i.row)}">Marquer comme encaissé</button></p>` : ''}</div>`).join('');
+}
+/* ---------- À facturer : interventions enregistrées sans facture ---------- */
+const aFacturer = () => (S.interventions || []).filter(i => !i.enAttente && !String(i.facture || '').trim()).sort((a, b) => a.date < b.date ? 1 : -1);
+function vueAFacturer() {
+  const l = aFacturer(), nom = ref => { const c = S.clients.find(x => x.ref === ref); return c ? (c.nom + ' ' + c.prenom).trim() : ref; };
+  return `<header><button class="ib" data-act="retour" aria-label="Retour">←</button><h1>À facturer<small>${l.length} intervention${l.length > 1 ? 's' : ''} sans facture</small></h1></header><main>
+    ${l.length ? l.map(i => `<div class="carte"><div class="haut"><b>${esc(nom(i.ref))}</b>${i.paiement ? `<span class="st ${sansAccent(i.paiement) === 'paye' ? 'ok' : 'planifier'}">${esc(i.paiement)}</span>` : ''}</div>
+      <div class="l2">${esc([frDate(i.date), i.prestation || 'Intervention', i.tarif, i.numero ? 'certificat ' + i.numero : ''].filter(Boolean).join(' · '))}</div>
+      <div class="rang" style="margin-top:8px"><button class="btn b2" data-act="sansFacture" data-row="${esc(i.row)}">Pas de facture</button><button class="btn" data-act="ouvrirFacturer" data-row="${esc(i.row)}">Facturer</button></div></div>`).join('')
+      : '<div class="vide">Tout est facturé 👍</div>'}
+    <p class="aide" style="text-align:center">« Pas de facture » retire l'intervention de cette liste (geste commercial, facture faite à la main…).</p></main>`;
+}
+function ouvrirFacturer(row) {
+  const i = S.interventions.find(x => String(x.row) === String(row)); if (!i) return;
+  const c = S.clients.find(x => x.ref === i.ref) || {}, pu = String(i.tarif || '').replace(/[^\d,.]/g, '');
+  $('#modal').innerHTML = `<div class="voile" data-act="fermerVoile"><div class="feuille" data-row="${esc(row)}">
+    <h3>Facture</h3><p class="aide">${esc((c.nom || '') + ' ' + (c.prenom || ''))} · intervention du ${esc(frDate(i.date))}${i.paiement ? ' · ' + esc(i.paiement) : ''}</p>
+    <div id="fact"><div style="display:grid;grid-template-columns:1fr 56px 84px;gap:6px;font-size:12px;color:var(--gris)"><span>Désignation</span><span>Qté</span><span>Prix (€)</span></div>
+    <div id="flignes">${ligneFacture(designationDefaut(Object.assign({}, c, { prestation: i.prestation || c.prestation })), 1, pu)}</div>
+    <button class="lien" data-act="ajouterLigne" type="button">+ Ajouter une ligne</button><p class="aide" id="ftotal"></p></div>
+    <label class="tt" style="display:flex;gap:10px;align-items:center;margin-top:8px"><input type="checkbox" id="fmail" ${c.email ? 'checked' : 'disabled'} style="width:22px;height:22px;accent-color:var(--feu)"><span>Envoyer la facture par mail${c.email ? ' (' + esc(c.email) + ')' : ' : pas d\'email sur la fiche'}</span></label>
+    <p class="aide">Elle portera la date d'aujourd'hui et le prochain numéro de facture.</p>
+    <div class="rang"><button class="btn b2" data-act="fermer">Annuler</button><button class="btn" data-act="validerFacture">Établir la facture</button></div></div></div>`;
+  majTotal();
+}
+function ouvrirEncaissement(row) {
+  const i = S.interventions.find(x => String(x.row) === String(row)); if (!i) return;
+  $('#modal').innerHTML = `<div class="voile" data-act="fermerVoile"><div class="feuille" data-row="${esc(row)}">
+    <h3>Encaissement</h3><p class="aide">${esc(frDate(i.date))} · ${esc(i.prestation || 'Intervention')}${i.tarif ? ' · ' + esc(i.tarif) : ''}</p>
+    <label class="ch">Date d'encaissement<input id="edate" type="date" value="${esc(S.today)}"></label>
+    <label class="ch">Mode de paiement<select id="emode">${(S.lists['Mode de paiement'] || []).map(o => `<option${o === i.mode ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></label>
+    <div class="rang"><button class="btn b2" data-act="fermer">Annuler</button><button class="btn" data-act="validerEncaissement">Valider</button></div></div></div>`;
+}
+
+/* ================= Dictée ================= */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let ecoute = null;
+function dicter(cible, bouton) {
+  if (ecoute) { ecoute.stop(); return; }
+  const secours = () => { cible.focus(); toast('Micro indisponible ici : utilise la touche micro du clavier.'); };
+  if (!SR) return secours();
+  let r; try { r = new SR(); } catch (e) { return secours(); }
+  r.lang = 'fr-FR'; r.interimResults = false; r.continuous = false;
+  r.onstart = () => { ecoute = r; bouton.classList.add('rec'); };
+  r.onresult = e => { const t = Array.from(e.results).map(x => x[0].transcript).join(' ').trim(); if (!t) return;
+    cible.value = (cible.value.trim() ? cible.value.trim() + ' ' : '') + t; cible.dispatchEvent(new Event('input', { bubbles: true })); };
+  r.onerror = e => { if (e.error !== 'no-speech' && e.error !== 'aborted') secours(); };
+  r.onend = () => { ecoute = null; bouton.classList.remove('rec'); };
+  try { r.start(); } catch (e) { secours(); }
+}
+
+/* ================= Commande vocale : analyse ================= */
+const MOTS_CHAMP = [
+  ['serie', /\bnumero de serie\b/], ['tel', /\b(?:numero de telephone|numero de portable|telephone|portable|numero)\b/],
+  ['email', /\b(?:adresse e-?mail|adresse mail|e-?mail|mail|courriel)\b/], ['cp', /\bcode postal\b/], ['adresse', /\badresse\b/],
+  ['ville', /\b(?:ville|commune)\b/], ['prenom', /\bprenom\b/], ['marque', /\bmarque\b/], ['modele', /\bmodele\b/],
+  ['puissance', /\bpuissance\b/], ['diametre', /\bdiametre\b/], ['typeConduit', /\b(?:type de conduit|conduit)\b/],
+  ['typeAppareil', /\b(?:type d.appareil|appareil)\b/], ['acces', /\b(?:acces|particularites?)\b/],
+  ['dateInstall', /\b(?:date d.installation|installation)\b/], ['dernier', /\bdernier ramonage\b/],
+  ['prochain', /\b(?:rendez-vous|rendez vous|rdv|prochain ramonage|prochain passage)\b/], ['heure', /\bheure\b/],
+  ['contacte', /\b(?:contactee?|recontactee?)\b/], ['prestation', /\bprestation\b/], ['tarif', /\b(?:tarif|prix|montant)\b/],
+  ['remarques', /\b(?:remarques?|notes?|commentaires?|observations?)\b/]
+];
+const VERBES = '(?:change[rz]?|modifie[rz]?|mets|met|mettre|ajoute[rz]?|rajoute[rz]?|note[rz]?|ecris|ecrire|passe[rz]?|remplace[rz]?|supprime[rz]?|efface[rz]?|enleve[rz]?|indique[rz]?|corrige[rz]?)';
+const MOIS = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin', 'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre'];
+const iso = (a, m, j) => a + '-' + ('0' + m).slice(-2) + '-' + ('0' + j).slice(-2);
+
+function lireDate(t, auj) {
+  const [A, M, J] = auj.split('-').map(Number), plus = n => { const d = new Date(Date.UTC(A, M - 1, J + n)); return iso(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate()); };
+  if (/\bapres[- ]demain\b/.test(t)) return plus(2);
+  if (/\bdemain\b/.test(t)) return plus(1);
+  if (/\baujourd.?hui\b/.test(t)) return auj;
+  let j, m, a, x = t.match(/\b(\d{1,2})[\/.-](\d{1,2})(?:[\/.-](\d{2,4}))?\b/);
+  if (x) { j = +x[1]; m = +x[2]; a = x[3] ? +x[3] : 0; }
+  else { x = t.match(new RegExp('\\b(\\d{1,2}|1er|premier)\\s+(' + MOIS.join('|') + ')(?:\\s+(\\d{4}))?')); if (!x) return ''; j = /^\d/.test(x[1]) ? parseInt(x[1], 10) : 1; m = MOIS.indexOf(x[2]) + 1; a = x[3] ? +x[3] : 0; }
+  if (a && a < 100) a += 2000;
+  if (!a) { a = A; if (iso(a, m, j) < auj) a++; }
+  return (m >= 1 && m <= 12 && j >= 1 && j <= 31) ? iso(a, m, j) : '';
+}
+function lireHeure(t) {
+  if (/\bmidi\b/.test(t)) return /\bet demie?\b/.test(t) ? '12:30' : '12:00';
+  const x = t.match(/\b(\d{1,2})\s*(?:h|heures?|:)\s*(\d{2})?(?:\s*(et demie?|et quart))?/);
+  if (!x || +x[1] > 23) return '';
+  const mn = x[2] ? +x[2] : (x[3] ? (x[3].indexOf('quart') >= 0 ? 15 : 30) : 0);
+  return mn > 59 ? '' : ('0' + x[1]).slice(-2) + ':' + ('0' + mn).slice(-2);
+}
+function distance(a, b) {
+  const d = []; for (let i = 0; i <= a.length; i++) d[i] = [i];
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+/** Cherche le client cité dans la phrase. Renvoie { trouves:[clients], debut, fin } */
+function chercherClient(n, clients) {
+  const mots = []; const re = /[a-z0-9]+/g; let m;
+  while ((m = re.exec(n))) mots.push({ t: m[0], d: m.index, f: m.index + m[0].length });
+  let meilleur = null;
+  clients.forEach(c => {
+    const nom = sansAccent(c.nom).replace(/[^a-z0-9]/g, ''); if (nom.length < 2) return;
+    const tol = nom.length >= 8 ? 2 : (nom.length >= 5 ? 1 : 0);
+    for (let i = 0; i < mots.length; i++) for (let k = 1; k <= 3 && i + k <= mots.length; k++) {
+      const bloc = mots.slice(i, i + k).map(x => x.t).join(''), dist = distance(bloc, nom);
+      if (dist > tol) continue;
+      const cand = { dist, c, d: mots[i].d, f: mots[i + k - 1].f };
+      if (!meilleur || dist < meilleur[0].dist) meilleur = [cand];
+      else if (dist === meilleur[0].dist && !meilleur.some(x => x.c === c)) meilleur.push(cand);
+    }
+  });
+  if (!meilleur) return { trouves: [] };
+  if (meilleur.length > 1) { const avecPrenom = meilleur.filter(x => x.c.prenom && n.indexOf(sansAccent(x.c.prenom)) >= 0); if (avecPrenom.length === 1) meilleur = avecPrenom; }
+  return { trouves: meilleur.map(x => x.c), debut: meilleur[0].d, fin: meilleur[0].f };
+}
+function choixListe(valeur, liste) {
+  const v = sansAccent(valeur).replace(/[^a-z0-9 ]/g, ' ').trim(); if (!v) return '';
+  let best = '', score = 0;
+  (liste || []).forEach(o => { const on = sansAccent(o).replace(/[^a-z0-9 ]/g, ' ');
+    if (on.trim() === v) { best = o; score = 99; return; }
+    const mo = on.split(/\s+/).filter(x => x.length > 2), s = mo.filter(x => v.indexOf(x) >= 0).length / (mo.length || 1);
+    if (s > score) { score = s; best = o; } });
+  return score >= 0.5 ? best : '';
+}
+const majuscule = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+
+/** Analyse une phrase dictée. Renvoie { client, candidats, modifs:[{k,valeur,ajout}] } */
+function analyser(texte, clients, refCourante, lists, auj) {
+  let o = String(texte || '').normalize('NFC').replace(/\s+/g, ' ').trim(), n = sansAccent(o);
+  if (n.length !== o.length) { o = n; }
+  const res = { client: null, candidats: [], modifs: [] };
+  const cc = chercherClient(n, clients);
+  if (cc.trouves.length === 1) res.client = cc.trouves[0]; else if (cc.trouves.length > 1) res.candidats = cc.trouves;
+  if (cc.trouves.length) {
+    let d = cc.debut, f = cc.fin;
+    const av = n.slice(0, d).match(/(?:\b(?:pour|chez|sur|de|du|a)\s+)?(?:\b(?:le client|la cliente|client|cliente|monsieur|madame|mme|mr|m)\.?\s+)?$/);
+    if (av) d -= av[0].length;
+    const p1 = cc.trouves[0].prenom ? sansAccent(cc.trouves[0].prenom) : '';
+    if (p1 && n.slice(f).match(new RegExp('^\\s+' + p1.replace(/[^a-z0-9 ]/g, '.') + '\\b'))) f += n.slice(f).match(/^\s+\S+/)[0].length;
+    if (p1 && n.slice(0, d).match(new RegExp('\\b' + p1.replace(/[^a-z0-9 ]/g, '.') + '\\s*$'))) d = n.slice(0, d).search(new RegExp('\\b' + p1.replace(/[^a-z0-9 ]/g, '.') + '\\s*$'));
+    o = (o.slice(0, d) + ' ' + o.slice(f)).replace(/\s+/g, ' ').replace(/^[\s,;:.]+/, '').trim(); n = sansAccent(o);
+  } else if (refCourante) res.client = clients.find(c => c.ref === refCourante) || null;
+
+  // Découpage en consignes : « ... et change ... », « ... puis ajoute ... »
+  const coupes = [0], reC = new RegExp('\\s*(?:[,;.]|\\bet\\b|\\bpuis\\b)\\s*(?=' + VERBES + '\\b)', 'g'); let m;
+  const morceaux = [];
+  let debut = 0;
+  while ((m = reC.exec(n))) { morceaux.push([debut, m.index]); debut = m.index + m[0].length; }
+  morceaux.push([debut, n.length]);
+
+  const dejaVu = {};
+  const ajouter = (k, valeur, ajout) => { if (valeur === undefined) return; if (k in dejaVu && !ajout) res.modifs[dejaVu[k]].valeur = valeur; else if (k in dejaVu) res.modifs[dejaVu[k]].valeur += ' ; ' + valeur; else { dejaVu[k] = res.modifs.length; res.modifs.push({ k, valeur, ajout: !!ajout }); } };
+  const net = s => s.replace(/^[\s,;:.=-]+|[\s,;:.]+$/g, '');
+  const sansLiaison = s => { let p; do { p = s; s = net(s).replace(/^(?:du client|de la cliente|du|de la|de l'|des|de|d'|en|a|au|par|est|c'est|sera|devient|sur|pour|le|la|les|l'|que|qu'|:)\s+/i, ''); } while (s !== p); return net(s); };
+  const libre = s => net(net(s).replace(/^(?:que\s+|qu'|en\s+|dans\s+)/i, '').replace(/\s*\b(?:en|dans|dans les|comme)\s+(?:remarques?|notes?|commentaires?|observations?)\b/i, ''));
+  const RE_REM = /\b(?:remarques?|notes?|commentaires?|observations?)\b/;
+  const RE_SEP = new RegExp('\\s*(?:[,;.]|\\bet\\b|\\bpuis\\b)\\s*(?:(?:le|la|les|l\'|son|sa|ses|un|une)\\s*)?(?=' + MOTS_CHAMP.map(x => x[1].source).join('|') + ')', 'g');
+  const sansFin = s => net(net(s).replace(/\s+(?:en|dans|dans les|dans la|aux|a la|comme|en tant que|pour)$/i, ''));
+
+  const traiter = (so, sousPartie) => {
+    so = net(so); let sn = sansAccent(so); if (!sn) return;
+    const v = sn.match(new RegExp('^' + VERBES + '\\b\\s*'));
+    const verbe = v ? v[0].trim() : '';
+    if (v) { so = so.slice(v[0].length); sn = sn.slice(v[0].length); }
+    const efface = /^(supprime|efface|enleve)/.test(verbe);
+    let champ = null, pos = -1, long = 0;
+    MOTS_CHAMP.forEach(([k, re]) => { const x = sn.match(re); if (!x) return; if (pos < 0 || x.index < pos || (x.index === pos && x[0].length > long)) { champ = k; pos = x.index; long = x[0].length; } });
+    const enRemarque = () => { const t = majuscule(libre(so)); if (t) ajouter('remarques', t, true); };
+    if (!champ) return enRemarque();
+    const rem = sn.match(RE_REM);
+    if (rem && /^(?:ajoute|rajoute|note|ecri)/.test(verbe)) { champ = 'remarques'; pos = rem.index; long = rem[0].length; }
+    if (!sousPartie && champ !== 'remarques' && champ !== 'acces') {
+      // Plusieurs champs dans la même consigne : « le code postal 75001 et la marque MCZ »
+      const parts = []; let d0 = 0, x; RE_SEP.lastIndex = 0;
+      while ((x = RE_SEP.exec(sn))) { if (x.index === 0) continue; parts.push(so.slice(d0, x.index)); d0 = x.index + x[0].length; }
+      if (parts.length) { parts.push(so.slice(d0)); parts.forEach((part, i) => traiter((i === 0 && verbe ? verbe + ' ' : '') + part, true)); return; }
+    }
+    const avant = so.slice(0, pos), apresO = so.slice(pos + long), apres = sansLiaison(apresO), apresN = sansAccent(apres);
+    if (efface) return ajouter(champ, '');
+    if (champ === 'remarques' || champ === 'acces') {
+      const t = libre(apresO) || sansFin(sansLiaison(avant)); if (!t) return;
+      return ajouter(champ, majuscule(t), !/^remplace/.test(verbe));
+    }
+    const val = apres || sansFin(sansLiaison(avant)), valN = sansAccent(val);
+    switch (champ) {
+      case 'tel': { const d = valN.replace(/\D/g, ''); if (d.length >= 9 && d.length <= 13) return ajouter('tel', fmtTel(d)); return enRemarque(); }
+      case 'cp': { const x = valN.match(/\b\d{5}\b/); return x ? ajouter('cp', x[0]) : enRemarque(); }
+      case 'puissance': case 'diametre': case 'tarif': { const x = valN.match(/\d+(?:[.,]\d+)?/); return x ? ajouter(champ, x[0].replace(',', '.')) : enRemarque(); }
+      case 'dateInstall': case 'dernier': { const d = lireDate(valN, auj); return d ? ajouter(champ, d) : enRemarque(); }
+      case 'prochain': { const d = lireDate(valN, auj), h = lireHeure(valN.replace(/\b\d{1,2}[\/.-]\d{1,2}(?:[\/.-]\d{2,4})?\b/, ' ')); if (!d && !h) return enRemarque(); if (d) ajouter('prochain', d); if (h) ajouter('heure', h); return; }
+      case 'heure': { const h = lireHeure(valN); return h ? ajouter('heure', h) : enRemarque(); }
+      case 'contacte': return ajouter('contacte', /\b(?:pas|non|jamais)\b/.test(sn) ? 'Non' : 'Oui');
+      case 'typeConduit': { const c = choixListe(val, lists['Type de conduit']); return c ? ajouter(champ, c) : enRemarque(); }
+      case 'typeAppareil': { const c = choixListe(val, lists["Type d'appareil"]); return c ? ajouter(champ, c) : enRemarque(); }
+      case 'prestation': { const c = choixListe(val, lists['Prestation']); return c ? ajouter(champ, c) : enRemarque(); }
+      case 'email': { const e = valN.replace(/\s*(?:arobase|at)\s*/g, '@').replace(/\s+point\s+/g, '.').replace(/\s+tiret\s+/g, '-').replace(/\s+/g, ''); return /@/.test(e) ? ajouter('email', e) : enRemarque(); }
+      default: return val ? ajouter(champ, champ === 'prenom' || champ === 'adresse' ? majuscule(val) : val.toUpperCase()) : undefined;
+    }
+  };
+  morceaux.forEach(([a, b]) => traiter(o.slice(a, b), false));
+  return res;
+}
+
+/* ================= Commande vocale : écran ================= */
+function fermerModal() { if (ecoute) try { ecoute.stop(); } catch (e) {} $('#modal').innerHTML = ''; }
+function ouvrirVocal() {
+  const c = S.view === 'client' ? client() : null;
+  $('#modal').innerHTML = `<div class="voile" data-act="fermerVoile"><div class="feuille">
+    <h3>Commande vocale</h3><p class="aide">${c ? 'Fiche ouverte : ' + esc(c.nom) + '. ' : ''}Exemples : « Pour Dupont, change le téléphone en 06 12 34 56 78 et ajoute en remarque conduit à débistrer » · « Martin, rendez-vous le 12 décembre à 14h30 ».</p>
+    <div class="avecmic"><textarea id="vtxt" style="min-height:110px" class="plein" placeholder="Appuie sur le micro et parle, ou écris ici"></textarea><button class="mic" data-act="dicter" type="button">🎤</button></div>
+    <div class="rang"><button class="btn b2" data-act="fermer">Annuler</button><button class="btn" data-act="analyser">Analyser</button></div></div></div>`;
+  const b = $('#modal .mic'); if (SR) dicter($('#vtxt'), b); else $('#vtxt').focus();
+}
+function champConfirm(m, c) {
+  const t = TYPE[m.k], type = { date: 'date', heure: 'time' }[t] || 'text';
+  const ancien = t === 'date' ? frDate(c[m.k]) : valeurForm(c, m.k);
+  const nouveau = m.ajout && c[m.k] ? c[m.k] + ' ; ' + m.valeur : m.valeur;
+  const ctl = t === 'zone' ? `<textarea class="plein" data-m="${m.k}">${esc(nouveau)}</textarea>` : `<input class="plein" data-m="${m.k}" type="${type}" value="${esc(nouveau)}">`;
+  return `<div class="chg"><b>${esc(LIBELLE[m.k])}</b>${ctl}<div class="av">${m.ajout && c[m.k] ? 'Ajouté à la suite du texte existant' : 'Avant : ' + (esc(ancien) || '(vide)')}</div></div>`;
+}
+function montrerAnalyse(texte, refForcee) {
+  const r = analyser(texte, S.clients, refForcee || (S.view === 'client' ? S.ref : null), S.lists, S.today);
+  if (refForcee) { r.client = S.clients.find(c => c.ref === refForcee); r.candidats = []; }
+  const f = $('#modal .feuille'); f.dataset.texte = texte;
+  if (!r.client) {
+    const l = r.candidats.length ? r.candidats : S.clients;
+    f.innerHTML = `<h3>${r.candidats.length ? 'Plusieurs clients possibles' : 'Client non reconnu'}</h3><p class="aide">« ${esc(texte)} »</p>
+      <label class="ch">Pour quel client ?<select id="vclient"><option value=""></option>${l.map(c => `<option value="${esc(c.ref)}">${esc((c.nom + ' ' + c.prenom).trim())} · ${esc(c.ville)}</option>`).join('')}</select></label>
+      <div class="rang"><button class="btn b2" data-act="fermer">Annuler</button><button class="btn" data-act="choisirClient">Continuer</button></div>`;
+    return;
+  }
+  if (!r.modifs.length) { f.innerHTML = `<h3>Rien à modifier</h3><p class="aide">Je n'ai pas trouvé de modification dans : « ${esc(texte)} ».</p><div class="rang"><button class="btn b2" data-act="fermer">Fermer</button><button class="btn" data-act="vocal">Recommencer</button></div>`; return; }
+  f.dataset.ref = r.client.ref;
+  f.innerHTML = `<h3>${esc((r.client.nom + ' ' + r.client.prenom).trim())}</h3><p class="aide">« ${esc(texte)} »<br>Vérifie et corrige si besoin avant de valider. Rien n'est enregistré pour l'instant.</p>
+    ${r.modifs.map(m => champConfirm(m, r.client)).join('')}
+    <div class="rang"><button class="btn b2" data-act="fermer">Annuler</button><button class="btn" data-act="validerVocal">Valider</button></div>`;
+}
+async function validerVocal() {
+  const f = $('#modal .feuille'), ref = f.dataset.ref, ch = {};
+  $$('[data-m]', f).forEach(el => { ch[el.dataset.m] = el.value.trim(); });
+  const res = await action('Enregistrement…', () => api('saveClient', ref, ch));
+  if (!res) return;
+  S.clients = res.clients; fermerModal(); rendre(); toastAgenda(res, 'Fiche mise à jour');
+}
+
+/* ================= Événements ================= */
+const estSaisie = el => el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && !/checkbox|radio|file/.test(el.type);
+document.addEventListener('focusin', e => { if (estSaisie(e.target) && matchMedia('(pointer: coarse)').matches) document.body.classList.add('saisie'); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.id === 'code') { e.preventDefault(); const b = $('[data-act="entrer"]'); if (b) b.click(); } });
+document.addEventListener('focusout', () => setTimeout(() => { if (!estSaisie(document.activeElement)) document.body.classList.remove('saisie'); }, 250));
+document.addEventListener('input', e => {
+  if (e.target.id === 'rech') { S.q = e.target.value; $('#liste').innerHTML = listeHtml(); }
+  if (e.target.closest && e.target.closest('#fact')) majTotal();
+  if (e.target.closest && e.target.closest('#cert')) brouillonLocalPlusTard();
+  if (e.target.closest && e.target.closest('#fiche') && S.view === 'client') { const b = $('.sauver'); if (b) b.classList.toggle('hidden', !Object.keys(changements($('#fiche'))).length); }
+});
+document.addEventListener('change', e => {
+  if (e.target.id === 'fcam' || e.target.id === 'fgal') { const f = Array.from(e.target.files || []); e.target.value = ''; if (f.length) envoyerPhotos(f); }
+  if (e.target.dataset && e.target.dataset.act === 'cocher') { const co = $('.corps', e.target.closest('.rub')); if (co) co.classList.toggle('hidden', !e.target.checked); majCompteurs(); }
+  if (e.target.closest && e.target.closest('#cert')) brouillonLocalPlusTard();
+  if (e.target.id === 'cfact') { $('#fact').classList.toggle('hidden', !e.target.checked); $('#ltarif').classList.toggle('hidden', e.target.checked); }
+});
+document.addEventListener('click', async e => {
+  const el = e.target.closest('[data-act]'); if (!el) return;
+  const act = el.dataset.act;
+  if (act === 'cocher') return;
+  if (act === 'fermerVoile') { if (e.target === el) fermerModal(); return; }
+  switch (act) {
+    case 'entrer': { const v = $('#code').value.trim(), u = ($('#urlsrv').value || '').trim();
+      if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)) { toast('Adresse du serveur invalide : utilise le lien d\'installation.'); break; }
+      if (!v) { toast('Saisis le code.'); break; }
+      URL_APP = u; CODE = v; try { localStorage.setItem('urlServeur', u); } catch (x) {}
+      if (S.clients.length) { try { localStorage.setItem('codeAcces', CODE); } catch (x) {} S.view = 'list'; rendre(); synchroniser(); break; }
+      S.view = 'list'; $('#app').innerHTML = '<div class="vide">Première lecture du tableau…</div>';
+      try { const d = await apiReseau('getData', []); try { localStorage.setItem('codeAcces', CODE); localStorage.setItem('derniereSync', String(Date.now())); } catch (x) {}
+        Object.assign(S, d, { today: aujourdhui() }); await sauverEtat(); rendre(); }
+      catch (err) { CODE = ''; vueCode(err.message); } break; }
+    case 'ouvrir': aller('client', { ref: el.dataset.ref, tab: 'infos' }); break;
+    case 'retour': if ($('.sauver:not(.hidden)') && !el.dataset.sur) { el.dataset.sur = '1'; toast('Modifications non enregistrées. Appuie encore sur ← pour quitter.'); break; } aller('list'); break;
+    case 'onglet': if ($('.sauver:not(.hidden)')) { toast('Enregistre d\'abord tes modifications.'); break; } S.tab = el.dataset.t; rendre(); break;
+    case 'filtre': S.filtre = el.dataset.f; rendre(); break;
+    case 'actualiser': case 'synchro': fermerModal(); await synchroniser(); break;
+    case 'detailSync': vueDetailSync(); break;
+    case 'oublierOp': if (!el.dataset.sur) { el.dataset.sur = '1'; el.textContent = 'Confirmer l\'abandon (perdu définitivement) ?'; break; }
+      FILE = FILE.filter(o => o.id !== el.dataset.id); await sauverFile(); fermerModal(); majBadge(); rendre(); toast('Modification abandonnée'); break;
+    case 'installer': if (invitationInstall) { invitationInstall.prompt(); invitationInstall = null; el.classList.add('hidden'); } break;
+    case 'reglages': aller('reglages'); break;
+    case 'agenda': S.agendaDebut = S.today; aller('agenda'); break;
+    case 'agendaPrec': S.agendaDebut = plusJours(S.agendaDebut, -14); rendre(); break;
+    case 'agendaSuiv': S.agendaDebut = plusJours(S.agendaDebut, 14); rendre(); break;
+    case 'agendaAuj': S.agendaDebut = S.today; rendre(); break;
+    case 'nouveau': aller('nouveau'); break;
+    case 'sauver': { const ch = changements($('#fiche')); if (!Object.keys(ch).length) break;
+      if ('nom' in ch && !ch.nom) { toast('Le nom ne peut pas être vide.'); break; }
+      const res = await action('Enregistrement…', () => api('saveClient', S.ref, ch)); if (res) { S.clients = res.clients; toast('Enregistré sur le téléphone · ⇅ pour envoyer'); rendre(); } break; }
+    case 'creer': { const ch = changements($('#fiche')); if (!ch.nom) { toast('Le nom est obligatoire.'); break; }
+      const res = await action('Création de la fiche…', () => api('addClient', ch)); if (res) { S.clients = res.clients; aller('client', { ref: res.ref, tab: 'infos' }); toastAgenda(res, 'Fiche ' + res.ref + ' créée'); } break; }
+    case 'sauverReglages': { const v = {}; $$('[data-s]').forEach(i => { v[i.dataset.s] = i.value.trim(); });
+      const res = await action('Enregistrement…', () => api('saveSettings', v)); if (res) { S.settings = res; toast('Réglages enregistrés'); aller('list'); } break; }
+    case 'confirmerDemande': case 'refuserDemande': {
+      const ok = act === 'confirmerDemande';
+      if (!ok && !el.dataset.sur) { el.dataset.sur = '1'; el.textContent = 'Refuser vraiment ?'; break; }
+      if ($('.sauver:not(.hidden)')) { toast('Enregistre d\'abord tes modifications.'); break; }
+      const res = await action(ok ? 'Confirmation…' : 'Refus…', () => api('confirmerDemande', S.ref, ok));
+      if (res) { S.clients = res.clients; toast((ok ? 'Rendez-vous confirmé' : 'Demande refusée, créneau libéré') + (res.mail === 'envoyé' ? ' · e-mail envoyé au client' : '')); rendre(); } break; }
+    case 'partagerLien': { const u = S.settings.urlRdv;
+      if (navigator.share) { try { await navigator.share({ title: 'Prise de rendez-vous ramonage', text: 'Prenez rendez-vous pour votre ramonage :', url: u }); } catch (x) {} }
+      else { try { await navigator.clipboard.writeText(u); toast('Lien copié'); } catch (x) { toast('Copie impossible : appuie longuement sur le lien.'); } } break; }
+    case 'telechargerQr': { const a = document.createElement('a'); a.href = $('#qrrdv').toDataURL('image/png'); a.download = 'QR-rendez-vous.png'; document.body.appendChild(a); a.click(); a.remove(); break; }
+    case 'changerCle': if (!el.dataset.sur) { el.dataset.sur = '1'; el.textContent = 'Confirmer le changement de lien ?'; break; }
+      { const res = await action('Nouveau lien…', () => api('changerCleRdv')); if (res) { S.settings = res; toast('Nouveau lien créé : l\'ancien QR code ne marche plus'); rendre(); } } break;
+    case 'photo': $(el.dataset.src === 'camera' ? '#fcam' : '#fgal').click(); break;
+    case 'plusPhotos': afficherPhotos(Number(el.dataset.n)); break;
+    case 'supprPhoto': if (!el.dataset.sur) { el.dataset.sur = '1'; el.textContent = 'Confirmer ?'; break; }
+      { const res = await action('Suppression…', () => api('deletePhoto', S.ref, el.dataset.id)); if (res) { S.photos[S.ref] = res; afficherPhotos(9); } } break;
+    case 'effacerSig': initSignature($('#' + el.dataset.c)); break;
+    case 'verifierCert': verifierCertificat(); break;
+    case 'sauverBrouillon': sauverBrouillon(); break;
+    case 'effacerBrouillon': if (!el.dataset.sur) { el.dataset.sur = '1'; el.textContent = 'Effacer le brouillon ?'; break; }
+      oublierBrouillon(S.ref); api('deleteBrouillon', S.ref).catch(() => {}); rendre(); toast('Brouillon effacé'); break;
+    case 'certifier': certifier(); break;
+    case 'dicter': { const zone = el.parentElement.querySelector('textarea,input'); dicter(zone, el); break; }
+    case 'vocal': ouvrirVocal(); break;
+    case 'fermer': fermerModal(); break;
+    case 'analyser': { const t = $('#vtxt').value.trim(); if (!t) { toast('Dicte ou écris une consigne.'); break; } if (ecoute) try { ecoute.stop(); } catch (x) {} montrerAnalyse(t); break; }
+    case 'choisirClient': { const ref = $('#vclient').value; if (!ref) { toast('Choisis un client.'); break; } montrerAnalyse($('#modal .feuille').dataset.texte, ref); break; }
+    case 'validerVocal': validerVocal(); break;
+    case 'ajouterLigne': $('#flignes').insertAdjacentHTML('beforeend', ligneFacture('', 1, '')); majTotal(); break;
+    case 'encaisser': ouvrirEncaissement(el.dataset.row); break;
+    case 'afacturer': aller('afacturer'); break;
+    case 'ouvrirFacturer': ouvrirFacturer(el.dataset.row); break;
+    case 'sansFacture': if (!el.dataset.sur) { el.dataset.sur = '1'; el.textContent = 'Confirmer ?'; break; }
+      { const res = await action('Enregistrement…', () => api('sansFacture', el.dataset.row)); if (res) { S.interventions = res.interventions; toast('Retirée de la liste'); rendre(); } } break;
+    case 'validerFacture': { const f = $('#modal .feuille'), lignes = lignesFacture();
+      if (!lignes.length || lignes.some(l => !l.designation)) { toast('Chaque ligne doit avoir une désignation.'); break; }
+      if (!(totalFacture() > 0)) { toast('Indique un prix.'); break; }
+      const res = await action('Création de la facture…', () => api('facturerIntervention', f.dataset.row, lignes, $('#fmail').checked), 'Ne ferme pas l\'application');
+      if (res) { S.interventions = res.interventions;
+        if (res.enAttente) { fermerModal(); toast('Facture enregistrée : elle sera créée à la prochaine synchronisation'); rendre(); break; }
+        $('#modal').innerHTML = `<div class="voile" data-act="fermerVoile"><div class="feuille"><h3>Facture ${esc(res.numero)} créée</h3>
+          <p class="aide">Rangée dans le dossier du client${res.mail === 'envoyé' ? ', et envoyée par mail' : ''}.</p>
+          <a class="btn" style="display:block;text-decoration:none;text-align:center" href="${esc(res.url)}" target="_blank">Ouvrir la facture</a>
+          <div class="rang"><button class="btn b2" data-act="fermer">Fermer</button></div></div></div>`; rendre(); } break; }
+    case 'validerEncaissement': { const f = $('#modal .feuille'), d = $('#edate').value; if (!d) { toast('Indique la date.'); break; }
+      const res = await action('Enregistrement…', () => api('encaisser', f.dataset.row, d, $('#emode').value));
+      if (res) { S.interventions = res.interventions; fermerModal(); toast('Encaissement enregistré'); rendre(); } break; }
+  }
+});
+
+(async () => {
+  const h = location.hash.match(/serveur=([^&]+)/);    // lien d'installation : …#serveur=<adresse>
+  if (h) { try { URL_APP = decodeURIComponent(h[1]); localStorage.setItem('urlServeur', URL_APP); } catch (e) {} history.replaceState(null, '', location.pathname); }
+  try { FILE = (await BD.lire('file')) || []; const e = await BD.lire('etat'); if (e) Object.assign(S, e); }
+  catch (e) { toast('Mémoire du téléphone illisible : ' + (e && e.message)); }
+  S.today = aujourdhui();
+  try { history.replaceState({ view: 'list', ref: null, tab: 'infos' }, ''); } catch (e) {}
+  if (!CODE || !URL_APP || !S.clients.length) return vueCode();
+  rendre();
+})();
+</script>
+</body>
+</html>
