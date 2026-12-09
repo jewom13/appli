@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png"><meta name="theme-color" content="#1f2a37"><title>Mes clients</title>
 <meta charset="utf-8">
 <style>
@@ -95,6 +96,34 @@ body.saisie .barre{display:none}
 .qr{display:block;width:220px;max-width:70vw;margin:10px auto;image-rendering:pixelated;border-radius:8px}
 .lienrdv{word-break:break-all;font-size:12px;color:var(--gris);background:var(--fond);border-radius:8px;padding:8px}
 .alerte{background:var(--orangef);color:var(--orange);border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:10px}
+/* ---- Adaptation à la taille de l'écran ---- */
+@media (max-width:380px){
+  html,body{font-size:15px}
+  main{padding:8px 8px 90px}
+  header{padding:8px}.ib{min-width:38px;height:38px;font-size:17px;border-radius:9px}
+  header h1{font-size:16px}
+  .carte{padding:10px 11px;border-radius:12px}.carte b{font-size:16px}
+  .bloc{padding:2px 10px 10px}
+  .btn{padding:12px 8px;font-size:15px}
+  .actions a{font-size:12px;padding:8px 2px}
+  .onglets button{font-size:13px;padding:10px 1px}
+  label.ch input,label.ch select,label.ch textarea,.plein{padding:10px}
+}
+@media (min-width:760px){
+  main{max-width:820px;padding:16px 20px 100px}
+  .v-list main,.v-client.t-infos main,.v-nouveau main,.v-client.t-photos main{max-width:1100px}
+  .v-afacturer main,.v-client.t-historique main{max-width:1100px;display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;align-content:start}
+  .v-afacturer main>*,.v-client.t-historique main>*{margin-top:0}
+  .v-afacturer main>:not(.carte),.v-client.t-historique main>:not(.carte){grid-column:1/-1}
+  #liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;align-items:start}
+  #liste .carte{margin-top:0;height:100%}
+  #fiche{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
+  .grille{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .feuille{border-radius:18px;margin-bottom:4vh}
+  .voile{align-items:center}
+  .barre .btn{max-width:300px}
+}
+@media (min-width:1300px){ .v-list main,.v-afacturer main,.v-client.t-historique main{max-width:1280px} }
 </style>
 </head>
 <body>
@@ -496,7 +525,7 @@ function champ(c, f) {
   }
   return `<label class="ch">${esc(lib)}${ctl}</label>`;
 }
-const formulaire = c => FORM.map(g => `<h2>${g.t}</h2><div class="bloc">${g.f.map(f => champ(c, f)).join('')}</div>`).join('');
+const formulaire = c => FORM.map(g => `<section><h2>${g.t}</h2><div class="bloc">${g.f.map(f => champ(c, f)).join('')}</div></section>`).join('');
 function changements(racine) {
   const ch = {};
   $$('[data-k]', racine).forEach(el => { if (el.value !== el.dataset.o) ch[el.dataset.k] = el.value.trim(); });
@@ -530,6 +559,7 @@ function rendre() {
   else if (S.view === 'agenda') { app.innerHTML = vueAgenda(); chargerAgenda(); }
   else if (S.view === 'afacturer') app.innerHTML = vueAFacturer();
   else { S.view = 'list'; app.innerHTML = vueListe(); }
+  app.className = 'v-' + S.view + (S.view === 'client' ? ' t-' + S.tab : '');
   if (S.view === 'client' && S.tab === 'certificat') { $$('canvas.sig').forEach(initSignature); reprendreBrouillon(); majTotal(); }
   if (S.view === 'client' && S.tab === 'photos') chargerPhotos();
 }
