@@ -341,7 +341,7 @@ if ('serviceWorker' in navigator) {
 
 function vueCode(message) {
   S.view = 'code'; fermerModal();
-  $('#app').innerHTML = `<header><h1>Clients ramonage</h1></header><main>
+  $('#app').innerHTML = `<header><h1>Mes clients</h1></header><main>
     <div class="bloc" style="margin-top:20px"><label class="ch${URL_APP ? ' hidden' : ''}">Adresse du serveur (lien reçu à l'installation)<input id="urlsrv" type="url" value="${esc(URL_APP)}" placeholder="https://script.google.com/macros/s/…/exec"></label><label class="ch">Code d'accès<input id="code" type="password" autocomplete="current-password" placeholder="Code écrit dans l'onglet Réglages"></label>
     <p class="aide" id="codemsg">${esc(message || "Le code est celui de la ligne « Code d'accès de l'application » de l'onglet Réglages du tableau. Il est demandé une seule fois sur ce téléphone, ensuite l'application fonctionne même sans réseau.")}</p></div>
     <button class="btn" style="display:block;width:100%;max-width:none;margin-top:16px" data-act="entrer">Entrer</button></main>`;
