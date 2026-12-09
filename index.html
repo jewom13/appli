@@ -580,8 +580,9 @@ function carteClient(c) {
     <div class="l2">${esc([c.ville, c.typeAppareil, c.marque].filter(Boolean).join(' · '))}</div>
     <div class="l2">${esc(rdv)}${c.contacte ? ' · Contacté : ' + esc(c.contacte) : ''}</div></button>`;
 }
+const ordreNom = (a, b) => (String(a.nom || '').trim() + ' ' + String(a.prenom || '').trim()).localeCompare(String(b.nom || '').trim() + ' ' + String(b.prenom || '').trim(), 'fr', { sensitivity: 'base', numeric: true });
 function listeHtml() {
-  const l = filtrer();
+  const l = filtrer().slice().sort(ordreNom);
   return l.length ? l.map(carteClient).join('') : '<div class="vide">Aucun client ne correspond.</div>';
 }
 function vueListe() {
