@@ -629,7 +629,7 @@ function vueClient() {
   else if (S.tab === 'certificat') corps = vueCertificat(c);
   else if (S.tab === 'prestation') corps = vuePrestation(c);
   else if (S.tab === 'historique') corps = vueHistorique(c);
-  else { corps = `${bandeauDemande(c)}<div id="fiche">${formulaire(c)}</div>${c.dossier ? `<p><a class="lien" href="${esc(c.dossier)}" target="_blank">Ouvrir le dossier du client dans Drive</a></p>` : ''}`;
+  else { corps = `${bandeauDemande(c)}<div id="fiche">${formulaire(c)}</div><button class="btn sauver hidden" style="display:block;width:100%;max-width:none;margin-top:16px" data-act="sauver">Enregistrer</button>${c.dossier ? `<p><a class="lien" href="${esc(c.dossier)}" target="_blank">Ouvrir le dossier du client dans Drive</a></p>` : ''}`;
     barre = '<div class="barre"><button class="btn b2" data-act="vocal">🎤 Commande vocale</button><button class="btn sauver hidden" data-act="sauver">Enregistrer</button></div>'; }
   return `<header><button class="ib" data-act="retour" aria-label="Retour">←</button>
     <h1>${esc((c.nom + ' ' + c.prenom).trim())}<small>${esc(c.ref)}${c.statut ? ' · ' + esc(c.statut) : ''}</small></h1></header>
@@ -653,7 +653,8 @@ function bandeauDemande(c) {
 
 function vueNouveau() {
   return `<header><button class="ib" data-act="retour" aria-label="Retour">←</button><h1>Nouveau client</h1></header>
-  <main><div id="fiche">${formulaire(null)}</div></main>
+  <main><div id="fiche">${formulaire(null)}</div>
+    <button class="btn" style="display:block;width:100%;max-width:none;margin-top:16px" data-act="creer">Créer la fiche</button></main>
   <div class="barre"><button class="btn" data-act="creer">Créer la fiche</button></div>`;
 }
 
@@ -1323,7 +1324,7 @@ document.addEventListener('input', e => {
   if (e.target.id === 'rech') { S.q = e.target.value; $('#liste').innerHTML = listeHtml(); }
   if (e.target.closest && e.target.closest('#fact')) majTotal();
   if (e.target.closest && e.target.closest('#cert')) brouillonLocalPlusTard();
-  if (e.target.closest && e.target.closest('#fiche') && S.view === 'client') { const b = $('.sauver'); if (b) b.classList.toggle('hidden', !Object.keys(changements($('#fiche'))).length); }
+  if (e.target.closest && e.target.closest('#fiche') && S.view === 'client') { const vide = !Object.keys(changements($('#fiche'))).length; $$('.sauver').forEach(b => b.classList.toggle('hidden', vide)); }
 });
 document.addEventListener('change', e => {
   if (e.target.id === 'fcam' || e.target.id === 'fgal') { const f = Array.from(e.target.files || []); e.target.value = ''; if (f.length) envoyerPhotos(f); }
