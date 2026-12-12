@@ -276,6 +276,16 @@ const LOCAL = {
     await mettreEnFile('sansFacture', [row], 'Sans facture : ' + nomDe(i.ref));
     return { interventions: S.interventions };
   },
+  async savePrestation(p) {
+    const row = 'loc-' + nouvelId(), lignes = (p.facture && p.facture.lignes) || [];
+    const total = lignes.reduce((t, l) => t + (Number(String(l.qte).replace(',', '.')) || 0) * (Number(String(l.pu).replace(',', '.')) || 0), 0);
+    S.interventions.push({ row, ref: p.ref, date: p.jours[0], prestation: p.prestation, tarif: euros(total), paiement: p.paiement, mode: p.mode,
+      numero: '', certificat: 'Sans certificat', facture: 'À synchroniser', remarques: p.remarques, lien: '', lienFacture: '',
+      encaissement: p.paiement === 'Payé' ? S.today : '', chantier: p.chantier, jours: p.jours.map(frDate).join(', '), enAttente: true });
+    await sauverEtat();
+    await mettreEnFile('savePrestation', [p], 'Facture ' + p.prestation + ' : ' + nomDe(p.ref), { row });
+    return { enAttente: true, interventions: S.interventions };
+  },
   async supprimerCertificat(row) {
     const i = S.interventions.find(x => String(x.row) === String(row)); if (!i) throw new Error('Intervention introuvable.');
     if (/^FAC-/i.test(i.facture || '')) throw new Error('Une facture émise ne peut pas être supprimée.');
@@ -510,7 +520,7 @@ const client = () => S.clients.find(c => c.ref === S.ref);
 const enAttente = c => sansAccent(c.demande) === 'a confirmer';
 
 const FORM = [
-  { t: 'Coordonnées', f: [['nom','Nom'],['prenom','Prénom'],['adresse','Adresse'],['cp','Code postal','num'],['ville','Ville'],['tel','Téléphone','tel'],['email','Email','email']] },
+  { t: 'Coordonnées', f: [['activite','Activité','liste','Activité'],['raisonSociale','Raison sociale (si entreprise)'],['siretClient','SIRET du client (si entreprise)'],['nom','Nom'],['prenom','Prénom'],['adresse','Adresse'],['cp','Code postal','num'],['ville','Ville'],['tel','Téléphone','tel'],['email','Email','email']] },
   { t: 'Installation', f: [['typeAppareil',"Type d'appareil",'liste',"Type d'appareil"],['marque','Marque'],['modele','Modèle'],['serie','N° de série'],['puissance','Puissance (kW)','num'],['dateInstall',"Date d'installation",'date'],['typeConduit','Type de conduit','liste','Type de conduit'],['diametre','Diamètre du conduit (mm)','num'],['acces','Accès / particularités','zone']] },
   { t: 'Suivi', f: [['dernier','Dernier ramonage','date'],['prochain','Prochain ramonage ou rendez-vous','date'],['heure','Heure du rendez-vous','heure'],['contacte','Client contacté','liste','Oui / Non'],['prestation','Prestation prévue','liste','Prestation'],['tarif','Tarif prévu (€)','num'],['remarques','Remarques','zone']] }
 ];
@@ -534,7 +544,8 @@ function champ(c, f) {
   }
   return `<label class="ch">${esc(lib)}${ctl}</label>`;
 }
-const formulaire = c => FORM.map(g => `<section><h2>${g.t}</h2><div class="bloc">${g.f.map(f => champ(c, f)).join('')}</div></section>`).join('');
+const estAutre = c => !!c && sansAccent(c.activite || '').indexOf('autre') === 0;
+const formulaire = c => FORM.filter(g => !(estAutre(c) && g.t === 'Installation')).map(g => `<section><h2>${g.t}</h2><div class="bloc">${g.f.map(f => champ(c, f)).join('')}</div></section>`).join('');
 function changements(racine) {
   const ch = {};
   $$('[data-k]', racine).forEach(el => { if (el.value !== el.dataset.o) ch[el.dataset.k] = el.value.trim(); });
@@ -577,6 +588,7 @@ function filtrer() {
   const q = sansAccent(S.q).trim();
   return S.clients.filter(c => {
     if (S.filtre === 'À confirmer') { if (!enAttente(c)) return false; }
+    else if (S.filtre === 'Autres prestations') { if (!estAutre(c)) return false; }
     else if (S.filtre !== 'Tous' && c.statut !== S.filtre) return false;
     if (!q) return true;
     return sansAccent([c.nom, c.prenom, c.ville, c.adresse, c.marque, c.ref, telBrut(c.tel), fmtTel(c.tel)].join(' ')).indexOf(q) >= 0;
@@ -586,7 +598,7 @@ function carteClient(c) {
   const rdv = c.prochain ? (c.heure ? 'RDV le ' + frDate(c.prochain) + ' à ' + heure5(c.heure) : 'Prochain : ' + frDate(c.prochain)) : 'Pas de date';
   return `<button class="carte" data-act="ouvrir" data-ref="${esc(c.ref)}">
     <div class="haut"><b>${esc((c.nom + ' ' + c.prenom).trim())}</b>${enAttente(c) ? '<span class="st attente">Demande à confirmer</span>' : c.statut ? `<span class="st ${classeStatut(c.statut)}">${esc(c.statut)}</span>` : ''}</div>
-    <div class="l2">${esc([c.ville, c.typeAppareil, c.marque].filter(Boolean).join(' · '))}</div>
+    <div class="l2">${esc((estAutre(c) ? [c.raisonSociale, c.ville, 'Autres prestations'] : [c.raisonSociale, c.ville, c.typeAppareil, c.marque]).filter(Boolean).join(' · '))}</div>
     <div class="l2">${esc(rdv)}${c.contacte ? ' · Contacté : ' + esc(c.contacte) : ''}</div></button>`;
 }
 const ordreNom = (a, b) => (String(a.nom || '').trim() + ' ' + String(a.prenom || '').trim()).localeCompare(String(b.nom || '').trim() + ' ' + String(b.prenom || '').trim(), 'fr', { sensitivity: 'base', numeric: true });
@@ -596,12 +608,12 @@ function listeHtml() {
 }
 function vueListe() {
   const nbAtt = S.clients.filter(enAttente).length;
-  const filtres = (nbAtt ? ['À confirmer'] : []).concat(['Tous', 'À planifier', 'À rappeler', 'RDV fixé', 'OK']);
+  const filtres = (nbAtt ? ['À confirmer'] : []).concat(['Tous', 'À planifier', 'À rappeler', 'RDV fixé', 'OK', 'Autres prestations']);
   if (!nbAtt && S.filtre === 'À confirmer') S.filtre = 'Tous';
   return `<header><h1>Clients<small>${S.clients.length} fiche${S.clients.length > 1 ? 's' : ''}</small><small class="maj${majEnCours ? '' : ' hidden'}">Mise à jour…</small></h1>
     <button class="ib" data-act="afacturer" aria-label="À facturer" style="position:relative">€${aFacturer().length ? `<span class="pastille">${aFacturer().length}</span>` : ''}</button><button class="ib" data-act="agenda" aria-label="Agenda">📅</button><button class="ib" data-act="synchro" aria-label="Synchroniser" style="position:relative">⇅${FILE.length ? `<span class="pastille">${FILE.length}</span>` : ''}</button><button class="ib" data-act="reglages" aria-label="Réglages">⚙</button></header>
   <main>${bandeauSync()}<input class="rech" id="rech" type="search" placeholder="Nom, ville, téléphone…" value="${esc(S.q)}">
-    <div class="puces">${filtres.map(f => `<button class="puce${f === S.filtre ? ' on' : ''}" data-act="filtre" data-f="${f}">${f}${f === 'À confirmer' ? ' (' + nbAtt + ')' : f !== 'Tous' ? ' (' + S.clients.filter(c => c.statut === f).length + ')' : ''}</button>`).join('')}</div>
+    <div class="puces">${filtres.map(f => `<button class="puce${f === S.filtre ? ' on' : ''}" data-act="filtre" data-f="${f}">${f}${f === 'À confirmer' ? ' (' + nbAtt + ')' : f === 'Autres prestations' ? ' (' + S.clients.filter(estAutre).length + ')' : f !== 'Tous' ? ' (' + S.clients.filter(c => c.statut === f).length + ')' : ''}</button>`).join('')}</div>
     ${nbAtt && S.filtre !== 'À confirmer' ? `<div class="demande" data-act="filtre" data-f="À confirmer"><b>${nbAtt} demande${nbAtt > 1 ? 's' : ''} de rendez-vous en ligne à confirmer</b><div class="l2" style="color:var(--gris);font-size:14px">Appuie ici pour les voir.</div></div>` : ''}
     <div id="liste">${listeHtml()}</div></main>
   <div class="barre"><button class="btn b2" data-act="nouveau">＋ Nouveau client</button><button class="btn" data-act="vocal">🎤 Commande vocale</button></div>`;
@@ -610,10 +622,12 @@ function vueListe() {
 function vueClient() {
   const c = client(), tel = telBrut(c.tel);
   const adr = [c.adresse, c.cp, c.ville].filter(Boolean).join(' ');
-  const onglets = [['infos', 'Fiche'], ['photos', 'Photos'], ['certificat', 'Certificat'], ['historique', 'Historique']];
+  const onglets = [['infos', 'Fiche'], ['photos', 'Photos'], estAutre(c) ? ['prestation', 'Prestation'] : ['certificat', 'Certificat'], ['historique', 'Historique']];
+  if (estAutre(c) && S.tab === 'certificat') S.tab = 'prestation';
   let corps, barre = '';
   if (S.tab === 'photos') corps = vuePhotos(c);
   else if (S.tab === 'certificat') corps = vueCertificat(c);
+  else if (S.tab === 'prestation') corps = vuePrestation(c);
   else if (S.tab === 'historique') corps = vueHistorique(c);
   else { corps = `${bandeauDemande(c)}<div id="fiche">${formulaire(c)}</div>${c.dossier ? `<p><a class="lien" href="${esc(c.dossier)}" target="_blank">Ouvrir le dossier du client dans Drive</a></p>` : ''}`;
     barre = '<div class="barre"><button class="btn b2" data-act="vocal">🎤 Commande vocale</button><button class="btn sauver hidden" data-act="sauver">Enregistrer</button></div>'; }
@@ -814,6 +828,53 @@ function vueCertificat(c) {
     <button class="btn" style="display:block;width:100%;max-width:none;margin-top:10px" data-act="verifierCert" type="button">Aperçu avant de générer</button>
     <p class="aide" style="text-align:center">Rien n'est créé tant que tu n'as pas appuyé sur « Générer » dans l'aperçu.</p></div>`;
 }
+/* ---------- Autres prestations : facture seule, sur un ou plusieurs jours ---------- */
+function prixPrestation(nom) {
+  const l = S.lists['Autres prestations'] || [], px = S.lists['Prix autres prestations (€)'] || [], i = l.indexOf(nom);
+  const v = i >= 0 ? String(px[i] || '').replace(',', '.') : ''; return /^\d+(\.\d+)?$/.test(v) ? v.replace('.', ',') : '';
+}
+function joursTexte(jours) {
+  const d = jours.slice().sort(), f = x => x.slice(8, 10) + '/' + x.slice(5, 7) + '/' + x.slice(0, 4);
+  if (!d.length) return ''; if (d.length === 1) return 'le ' + f(d[0]);
+  const memeMois = d.every(x => x.slice(0, 7) === d[0].slice(0, 7)), l = memeMois ? d.map(x => x.slice(8, 10)) : d.map(f);
+  return 'les ' + l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1] + (memeMois ? '/' + d[0].slice(5, 7) + '/' + d[0].slice(0, 4) : '');
+}
+function vuePrestation(c) {
+  if (!S.pjours || S.pjoursRef !== c.ref) { S.pjours = [S.today]; S.pjoursRef = c.ref; }
+  const liste = S.lists['Autres prestations'] || [], p0 = liste[0] || '';
+  const sel = (id, l, v, vide) => `<select id="${id}">${vide ? '<option value=""></option>' : ''}${(l || []).map(o => `<option${o === v ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  return `<div id="presta">
+    <h2>Prestation</h2><div class="bloc">
+      <label class="ch">Prestation<select id="pprest">${liste.map(o => `<option${o === p0 ? ' selected' : ''}>${esc(o)}</option>`).join('')}<option value="">Autre (à écrire sur la facture)</option></select></label>
+      <label class="ch">Jours de travaux<div style="display:flex;gap:6px"><input id="pjour" type="date" value="${esc(S.today)}" style="flex:1"><button class="btn b2" style="flex:0 0 auto;padding:10px 14px" data-act="ajouterJour" type="button">＋ Ajouter</button></div></label>
+      <div id="pjours" class="puces" style="margin:8px 0 2px">${puceJours()}</div>
+      <label class="ch">Adresse du chantier (si différente)<input id="pchantier" placeholder="${esc([c.adresse, c.cp, c.ville].filter(Boolean).join(' '))}"></label></div>
+    <h2>Facture</h2><div class="bloc"><div id="fact"><div class="aide" style="display:grid;grid-template-columns:1fr 56px 84px;gap:6px;margin:6px 0 0"><span>Désignation</span><span>Qté</span><span>Prix (€)</span></div>
+      <div id="flignes">${ligneFacture('', S.pjours.length, '')}</div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap"><button class="lien" data-act="ajouterLigne" type="button">+ Ligne</button><button class="lien" data-act="ligneType" data-d="Frais de déplacement" type="button">+ Déplacement</button><button class="lien" data-act="ligneType" data-d="Fournitures" type="button">+ Fournitures</button></div>
+      <p class="aide" id="ftotal"></p></div>
+      <label class="ch">Paiement${sel('ppaie', S.lists['Paiement'], 'À encaisser')}</label>
+      <label class="ch">Mode de paiement${sel('pmode', S.lists['Mode de paiement'], '', true)}</label>
+      <label class="ch">Remarque pour le suivi (non imprimée)<div class="avecmic"><textarea id="prem"></textarea><button class="mic" data-act="dicter" type="button">🎤</button></div></label>
+      <label class="rub tt" style="display:flex;gap:10px;font-weight:600;border:0"><input type="checkbox" id="pmail" style="width:24px;height:24px;accent-color:var(--feu)"${c.email ? ' checked' : ' disabled'}>
+        <span>Envoyer la facture par mail${c.email ? ' (' + esc(c.email) + ')' : ' : pas d\'email sur la fiche'}</span></label></div>
+    <p class="aide">La facture porte la date du jour et le prochain numéro de facture. Si c'est une entreprise qui te paie, remplis « Raison sociale » et « SIRET » dans la fiche.</p>
+    <button class="btn" style="display:block;width:100%;max-width:none;margin-top:10px" data-act="validerPrestation" type="button">Établir la facture</button></div>`;
+}
+const puceJours = () => S.pjours.slice().sort().map(j => `<button class="puce on" data-act="retirerJour" data-j="${j}" type="button">${esc(frDate(j))} ✕</button>`).join('') || '<span class="aide">Aucun jour choisi</span>';
+function majLignePrestation(forcerPrix) {
+  const l = $('#flignes .fl'); if (!l) return;
+  const nom = $('#pprest').value, jt = joursTexte(S.pjours);
+  if (nom) $('.fd', l).value = nom + (jt ? ' — ' + jt : '');
+  $('.fq', l).value = String(S.pjours.length || 1);
+  const px = prixPrestation(nom); if (px && (forcerPrix || !$('.fp', l).value)) $('.fp', l).value = px;
+  $('#pjours').innerHTML = puceJours(); majTotal();
+}
+function lirePrestation() {
+  const c = client();
+  return { ref: c.ref, prestation: $('#pprest').value || (lignesFacture()[0] || {}).designation || '', jours: S.pjours.slice().sort(), chantier: $('#pchantier').value.trim(),
+    facture: { lignes: lignesFacture() }, paiement: $('#ppaie').value, mode: $('#pmode').value, remarques: $('#prem').value.trim(), envoyerMail: $('#pmail').checked };
+}
 function designationDefaut(c) {
   return [c.prestation || 'Ramonage', c.typeAppareil, [c.marque, c.modele].filter(Boolean).join(' ')].filter(Boolean).join(' – ');
 }
@@ -999,15 +1060,17 @@ async function certifier() {
 /* ---------- Historique ---------- */
 function vueHistorique(c) {
   const l = S.interventions.filter(i => i.ref === c.ref).sort((a, b) => a.date < b.date ? 1 : -1);
-  if (!l.length) return '<div class="vide">Aucune intervention enregistrée pour ce client.</div>';
-  return l.map(i => `<div class="carte"${i.enAttente ? ' style="border-color:var(--bleu)"' : ''}><div class="haut"><b>${esc(frDate(i.date))} · ${esc(i.prestation || 'Intervention')}${i.enAttente ? ' <span class="st" style="background:var(--bleu);color:#fff">à synchroniser</span>' : ''}</b>${i.paiement ? `<span class="st ${sansAccent(i.paiement) === 'paye' ? 'ok' : 'planifier'}">${esc(i.paiement)}</span>` : ''}</div>
+  const btn = estAutre(c) ? '' : '<p style="margin:0 0 10px"><button class="btn b2" style="display:block;width:100%;max-width:none" data-act="autrePrestation">＋ Autre prestation (facture sans certificat)</button></p>';
+  if (!l.length) return btn + '<div class="vide">Aucune intervention enregistrée pour ce client.</div>';
+  return btn + l.map(i => `<div class="carte"${i.enAttente ? ' style="border-color:var(--bleu)"' : ''}><div class="haut"><b>${esc(frDate(i.date))} · ${esc(i.prestation || 'Intervention')}${i.enAttente ? ' <span class="st" style="background:var(--bleu);color:#fff">à synchroniser</span>' : ''}</b>${i.paiement ? `<span class="st ${sansAccent(i.paiement) === 'paye' ? 'ok' : 'planifier'}">${esc(i.paiement)}</span>` : ''}</div>
     <div class="l2">${esc([i.tarif, i.mode, i.numero ? 'Certificat ' + i.numero : (i.certificat ? 'Certificat : ' + i.certificat : ''), i.facture ? 'Facture ' + i.facture : ''].filter(Boolean).join(' · '))}</div>
     ${i.encaissement ? `<div class="l2">Encaissé le ${esc(frDate(i.encaissement))}</div>` : ''}
     ${i.anomalies ? `<div class="l2">Anomalies : ${esc(i.anomalies)}</div>` : ''}${i.remarques ? `<div class="l2">${esc(i.remarques)}</div>` : ''}
+    ${i.jours ? `<div class="l2">Jours : ${esc(i.jours)}${i.chantier ? ' · chantier : ' + esc(i.chantier) : ''}</div>` : ''}
     ${/^https?:/.test(i.lien) ? `<a class="lien" href="${esc(i.lien)}" target="_blank">Ouvrir le certificat</a>` : ''}
     ${/^https?:/.test(i.lienFacture) ? ` · <a class="lien" href="${esc(i.lienFacture)}" target="_blank">Ouvrir la facture</a>` : ''}
     ${sansAccent(i.paiement) !== 'paye' ? `<p style="margin:8px 0 0"><button class="btn b2" style="max-width:none;width:100%" data-act="encaisser" data-row="${esc(i.row)}">Marquer comme encaissé</button></p>` : ''}
-    ${i.numero || i.enAttente ? `<p style="margin:6px 0 0;text-align:right"><button class="lien" style="color:var(--rouge)" data-act="supprCert" data-row="${esc(i.row)}">Supprimer ce certificat</button></p>` : ''}</div>`).join('');
+    ${i.numero || i.enAttente ? `<p style="margin:6px 0 0;text-align:right"><button class="lien" style="color:var(--rouge)" data-act="supprCert" data-row="${esc(i.row)}">${i.numero ? 'Supprimer ce certificat' : 'Annuler cette prestation'}</button></p>` : ''}</div>`).join('');
 }
 /* ---------- À facturer : interventions enregistrées sans facture ---------- */
 const aFacturer = () => (S.interventions || []).filter(i => !i.enAttente && !String(i.facture || '').trim()).sort((a, b) => a.date < b.date ? 1 : -1);
@@ -1266,6 +1329,7 @@ document.addEventListener('change', e => {
   if (e.target.id === 'fcam' || e.target.id === 'fgal') { const f = Array.from(e.target.files || []); e.target.value = ''; if (f.length) envoyerPhotos(f); }
   if (e.target.dataset && e.target.dataset.act === 'cocher') { const co = $('.corps', e.target.closest('.rub')); if (co) co.classList.toggle('hidden', !e.target.checked); majCompteurs(); }
   if (e.target.closest && e.target.closest('#cert')) brouillonLocalPlusTard();
+  if (e.target.id === 'pprest') majLignePrestation(true);
   if (e.target.id === 'cfact') { $('#fact').classList.toggle('hidden', !e.target.checked); $('#ltarif').classList.toggle('hidden', e.target.checked); }
 });
 document.addEventListener('click', async e => {
@@ -1334,6 +1398,31 @@ document.addEventListener('click', async e => {
     case 'choisirClient': { const ref = $('#vclient').value; if (!ref) { toast('Choisis un client.'); break; } montrerAnalyse($('#modal .feuille').dataset.texte, ref); break; }
     case 'validerVocal': validerVocal(); break;
     case 'ajouterLigne': $('#flignes').insertAdjacentHTML('beforeend', ligneFacture('', 1, '')); majTotal(); break;
+    case 'ligneType': $('#flignes').insertAdjacentHTML('beforeend', ligneFacture(el.dataset.d, 1, '')); majTotal(); { const ls = $$('#flignes .fp'); ls[ls.length - 1].focus(); } break;
+    case 'ajouterJour': { const j = $('#pjour').value; if (!/^\d{4}-\d{2}-\d{2}$/.test(j)) { toast('Choisis une date.'); break; }
+      if (S.pjours.indexOf(j) < 0) S.pjours.push(j); majLignePrestation(false); break; }
+    case 'retirerJour': S.pjours = S.pjours.filter(j => j !== el.dataset.j); majLignePrestation(false); break;
+    case 'autrePrestation': S.tab = 'prestation'; rendre(); break;
+    case 'validerPrestation': { const p = lirePrestation();
+      if (!p.jours.length) { toast('Choisis au moins un jour de travaux.'); break; }
+      if (!p.facture.lignes.length || p.facture.lignes.some(l => !l.designation)) { toast('Chaque ligne doit avoir une désignation.'); break; }
+      if (!(totalFacture() > 0)) { toast('Indique un prix.'); break; }
+      S.pPrete = p;
+      $('#modal').innerHTML = `<div class="voile" data-act="fermerVoile"><div class="feuille"><h3>Établir la facture ?</h3>
+        <div class="chg"><b>${esc(client().raisonSociale || (client().nom + ' ' + client().prenom).trim())}</b><div class="av">${esc(p.prestation)} · ${esc(joursTexte(p.jours))}${p.chantier ? ' · chantier : ' + esc(p.chantier) : ''}</div></div>
+        ${p.facture.lignes.map(l => `<div class="chg"><b>${esc(l.designation)}</b><div class="av">${esc(l.qte)} × ${esc(l.pu || '0')} €</div></div>`).join('')}
+        <p class="aide">Total ${esc(euros(totalFacture()))} · ${esc(p.paiement || 'paiement non précisé')}${p.envoyerMail ? ' · envoi par mail' : ''}</p>
+        <div class="rang"><button class="btn b2" data-act="fermer">Modifier</button><button class="btn" data-act="enregistrerPrestation">Établir la facture</button></div></div></div>`; break; }
+    case 'enregistrerPrestation': { const p = S.pPrete; if (!p) break;
+      const res = await action('Création de la facture…', () => api('savePrestation', p), 'Ne ferme pas l\'application');
+      if (!res) break;
+      S.interventions = res.interventions; if (res.clients) S.clients = res.clients; S.pjours = null; S.pPrete = null;
+      if (res.enAttente) { fermerModal(); toast('Prestation enregistrée : la facture sera créée à la prochaine synchronisation'); S.tab = 'historique'; rendre(); break; }
+      S.tab = 'historique'; rendre();
+      $('#modal').innerHTML = `<div class="voile" data-act="fermerVoile"><div class="feuille"><h3>Facture ${esc(res.numero)} créée</h3>
+        <p class="aide">Rangée dans le dossier du client${res.mail === 'envoyé' ? ', et envoyée par mail' : res.mail === 'erreur' ? ' (l\'envoi par mail a échoué)' : ''}.</p>
+        <a class="btn" style="display:block;text-decoration:none;text-align:center" href="${esc(res.url)}" target="_blank">Ouvrir la facture</a>
+        <div class="rang"><button class="btn b2" data-act="fermer">Fermer</button></div></div></div>`; break; }
     case 'encaisser': ouvrirEncaissement(el.dataset.row); break;
     case 'afacturer': aller('afacturer'); break;
     case 'ouvrirFacturer': ouvrirFacturer(el.dataset.row); break;
