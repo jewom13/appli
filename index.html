@@ -332,7 +332,7 @@ async function synchroniser() {
   if (!navigator.onLine) { toast('Pas de connexion internet : synchronise quand tu as du réseau.'); return; }
   if ($('.barre .sauver:not(.hidden)')) { toast('Enregistre d\'abord la fiche en cours.'); return; }
   syncEnCours = true;
-  const total = FILE.length; let fait = 0, erreur = null, certifs = 0;
+  const total = FILE.length; let fait = 0, erreur = null, certifs = 0; const brouillons = [];
   try {
     while (FILE.length) {
       const op = FILE[0];
@@ -343,6 +343,7 @@ async function synchroniser() {
       FILE.shift();
       if (op.nom === 'addClient' && res && res.ref && res.ref !== op.args[1]) { remplacerRef(op.args[1], res.ref); await sauverEtat(); }
       if (op.nom === 'saveCertificate') certifs++;
+      if (res && res.brouillon) brouillons.push({ l: op.libelle, u: res.brouillon });
       fait++; await sauverFile();
     }
     if (!erreur) {
@@ -356,6 +357,10 @@ async function synchroniser() {
   finally { attente(false); syncEnCours = false; }
   if (S.view === 'client' && !client()) S.view = 'list';
   rendre(); majBadge();
+  if (brouillons.length) $('#modal').innerHTML = `<div class="voile" data-act="fermerVoile"><div class="feuille"><h3>${brouillons.length} mail${brouillons.length > 1 ? 's prêts' : ' prêt'} dans Gmail</h3>
+    <p class="aide">Ouvre chaque mail, vérifie-le, puis appuie sur Envoyer dans Gmail.</p>
+    ${brouillons.map(b => `<div class="chg"><b>${esc(b.l)}</b><div style="margin-top:6px"><a class="btn" style="display:block;text-decoration:none;text-align:center" href="${esc(b.u)}" target="_blank">✉ Ouvrir le mail dans Gmail</a></div></div>`).join('')}
+    <div class="rang"><button class="btn b2" data-act="fermer">Fermer</button></div></div></div>`;
   if (erreur) return montrerErreurSync(erreur, fait);
   toast(fait ? fait + ' modification' + (fait > 1 ? 's envoyées' : ' envoyée') + (certifs ? ' (dont ' + certifs + ' certificat' + (certifs > 1 ? 's' : '') + ')' : '') + ' · tableau à jour' : 'Tableau à jour');
 }
@@ -823,7 +828,7 @@ function vueCertificat(c) {
     <h2>Signature du client</h2><label class="rub tt" style="display:flex;gap:10px;border:0;padding:0 0 8px"><input type="checkbox" id="cabs" style="width:22px;height:22px;accent-color:var(--feu)"><span>Client absent</span></label><canvas class="sig" id="sigC"></canvas><button class="lien" data-act="effacerSig" data-c="sigC">Effacer</button>
     <h2>Signature du ramoneur</h2><canvas class="sig" id="sigR"></canvas><button class="lien" data-act="effacerSig" data-c="sigR">Effacer</button>
     <div class="bloc" style="margin-top:14px;padding-top:12px"><label class="rub tt" style="display:flex;gap:10px;font-weight:600"><input type="checkbox" id="cmail" style="width:24px;height:24px;accent-color:var(--feu)"${c.email ? ' checked' : ' disabled'}>
-      <span>Envoyer le PDF au client par mail${c.email ? ' (' + esc(c.email) + ')' : ' : pas d\'email sur la fiche'}</span></label></div>
+      <span>Préparer le mail au client dans Gmail${c.email ? ' (' + esc(c.email) + ')' : ' : pas d\'email sur la fiche'}</span></label></div>
     <p class="aide" id="infobr" style="text-align:center;margin-top:16px"></p>
     <button class="btn b2" style="display:block;width:100%;max-width:none;margin-top:8px" data-act="sauverBrouillon" type="button">Enregistrer le brouillon</button>
     <button class="btn" style="display:block;width:100%;max-width:none;margin-top:10px" data-act="verifierCert" type="button">Aperçu avant de générer</button>
@@ -858,7 +863,7 @@ function vuePrestation(c) {
       <label class="ch">Mode de paiement${sel('pmode', S.lists['Mode de paiement'], '', true)}</label>
       <label class="ch">Remarque pour le suivi (non imprimée)<div class="avecmic"><textarea id="prem"></textarea><button class="mic" data-act="dicter" type="button">🎤</button></div></label>
       <label class="rub tt" style="display:flex;gap:10px;font-weight:600;border:0"><input type="checkbox" id="pmail" style="width:24px;height:24px;accent-color:var(--feu)"${c.email ? ' checked' : ' disabled'}>
-        <span>Envoyer la facture par mail${c.email ? ' (' + esc(c.email) + ')' : ' : pas d\'email sur la fiche'}</span></label></div>
+        <span>Préparer le mail avec la facture dans Gmail${c.email ? ' (' + esc(c.email) + ')' : ' : pas d\'email sur la fiche'}</span></label></div>
     <p class="aide">La facture porte la date du jour et le prochain numéro de facture. Si c'est une entreprise qui te paie, remplis « Raison sociale » et « SIRET » dans la fiche.</p>
     <button class="btn" style="display:block;width:100%;max-width:none;margin-top:10px" data-act="validerPrestation" type="button">Établir la facture</button></div>`;
 }
@@ -997,7 +1002,7 @@ async function verifierCertificat() {
   if (navigator.onLine) doc = await action('Préparation de l\'aperçu…', () => api('apercuCertificat', p));
   if (!doc) {
     $('#modal').innerHTML = `<div class="voile" data-act="fermerVoile"><div class="feuille"><h3>Enregistrer le certificat ?</h3>
-      <p class="aide">${navigator.onLine ? 'Aperçu indisponible pour le moment.' : 'Pas de réseau : l\'aperçu n\'est pas disponible.'} Le certificat${p.facture ? ' et la facture seront créés' : ' sera créé'} (numéro, PDF${p.envoyerMail ? ', envoi par mail' : ''}) à la prochaine synchronisation.</p>
+      <p class="aide">${navigator.onLine ? 'Aperçu indisponible pour le moment.' : 'Pas de réseau : l\'aperçu n\'est pas disponible.'} Le certificat${p.facture ? ' et la facture seront créés' : ' sera créé'} (numéro, PDF${p.envoyerMail ? ', mail préparé dans Gmail' : ''}) à la prochaine synchronisation.</p>
       <div class="chg"><b>${esc(nomDe(p.ref))}</b><div class="av">${esc(frDate(p.date))} · ${esc(p.prestation)} · ${p.rubriques.length} rubriques${p.facture ? ' · facture ' + esc(euros(totalFacture())) : ''}</div></div>
       <div class="rang"><button class="btn b2" data-act="fermer">Modifier</button><button class="btn" data-act="certifier">Enregistrer</button></div></div></div>`;
     return;
@@ -1005,7 +1010,7 @@ async function verifierCertificat() {
   const page = (html, titre) => `<div class="page"><span>${titre}</span><iframe sandbox="allow-same-origin" srcdoc="${esc('<style>body{padding:38px 42px!important}</style>' + html)}"></iframe></div>`;
   $('#modal').innerHTML = `<div class="apercu"><header><button class="ib" data-act="fermer" aria-label="Retour">←</button><h1>Aperçu<small>Vérifie avant de générer</small></h1></header>
     <div class="pages">${page(doc.certificat, 'Certificat')}${doc.facture ? page(doc.facture, 'Facture') : ''}
-    <p style="color:#fff;font-size:13px;text-align:center;margin:0">Les numéros affichés seront attribués à la génération. ${p.envoyerMail ? 'Envoi par mail à ' + esc(client().email) + '.' : ''}</p></div>
+    <p style="color:#fff;font-size:13px;text-align:center;margin:0">Les numéros affichés seront attribués à la génération. ${p.envoyerMail ? 'Mail préparé dans Gmail pour ' + esc(client().email) + ', à envoyer toi-même.' : ''}</p></div>
     <div class="barre"><button class="btn b2" data-act="fermer">Modifier</button><button class="btn" data-act="certifier">Générer</button></div></div>`;
   ajusterApercu();
 }
@@ -1043,7 +1048,7 @@ async function certifier() {
   if (res.enAttente) {
     S.clients = res.clients; S.interventions = res.interventions; oublierBrouillon(p.ref);
     $('main').innerHTML = `<div class="ok-cert"><h3 style="margin:0 0 6px">Certificat enregistré sur le téléphone</h3>
-      <p style="margin:0 0 12px">Il sera créé dans le tableau (numéro, PDF${p.facture ? ', facture' : ''}${p.envoyerMail ? ', envoi par mail' : ''}) à la prochaine synchronisation.</p>
+      <p style="margin:0 0 12px">Il sera créé dans le tableau (numéro, PDF${p.facture ? ', facture' : ''}${p.envoyerMail ? ', mail préparé dans Gmail' : ''}) à la prochaine synchronisation.</p>
       <button class="btn" style="display:block;width:100%;max-width:none" data-act="synchro">⇅ Synchroniser maintenant</button></div>
       <p style="text-align:center"><button class="lien" data-act="onglet" data-t="historique">Voir l'historique du client</button></p>`;
     const b = $('.barre'); if (b) b.remove(); window.scrollTo(0, 0); return;
@@ -1051,7 +1056,7 @@ async function certifier() {
   S.clients = res.clients; S.interventions = res.interventions; oublierBrouillon(p.ref);
   if (S.settings.numero) S.settings.numero = String((parseInt(S.settings.numero, 10) || 1) + 1);
   $('main').innerHTML = `<div class="ok-cert"><h3 style="margin:0 0 6px">Certificat n° ${esc(res.numero)} enregistré</h3>
-    <p style="margin:0 0 12px">Rangé dans le dossier du client et ajouté à l'onglet Interventions.${res.envoye ? '<br>Envoyé au client par mail.' : ''}</p>
+    <p style="margin:0 0 12px">Rangé dans le dossier du client et ajouté à l'onglet Interventions.</p>${res.brouillon ? `<a class="btn" style="display:block;text-decoration:none;text-align:center;margin-bottom:8px" href="${esc(res.brouillon)}" target="_blank">✉ Ouvrir le mail dans Gmail</a>` : ''}
     <a class="btn sombre" style="display:block;text-decoration:none" href="${esc(res.url)}" target="_blank">Ouvrir le certificat</a>
     ${res.factureUrl ? `<a class="btn" style="display:block;text-decoration:none;margin-top:10px" href="${esc(res.factureUrl)}" target="_blank">Ouvrir la facture n° ${esc(res.factureNumero)}</a>` : ''}</div>
     <p style="text-align:center"><button class="lien" data-act="onglet" data-t="historique">Voir l'historique du client</button></p>`;
@@ -1092,7 +1097,7 @@ function ouvrirFacturer(row) {
     <div id="fact"><div style="display:grid;grid-template-columns:1fr 56px 84px;gap:6px;font-size:12px;color:var(--gris)"><span>Désignation</span><span>Qté</span><span>Prix (€)</span></div>
     <div id="flignes">${ligneFacture(designationDefaut(Object.assign({}, c, { prestation: i.prestation || c.prestation })), 1, pu)}</div>
     <button class="lien" data-act="ajouterLigne" type="button">+ Ajouter une ligne</button><p class="aide" id="ftotal"></p></div>
-    <label class="tt" style="display:flex;gap:10px;align-items:center;margin-top:8px"><input type="checkbox" id="fmail" ${c.email ? 'checked' : 'disabled'} style="width:22px;height:22px;accent-color:var(--feu)"><span>Envoyer la facture par mail${c.email ? ' (' + esc(c.email) + ')' : ' : pas d\'email sur la fiche'}</span></label>
+    <label class="tt" style="display:flex;gap:10px;align-items:center;margin-top:8px"><input type="checkbox" id="fmail" ${c.email ? 'checked' : 'disabled'} style="width:22px;height:22px;accent-color:var(--feu)"><span>Préparer le mail avec la facture dans Gmail${c.email ? ' (' + esc(c.email) + ')' : ' : pas d\'email sur la fiche'}</span></label>
     <p class="aide">Elle portera la date d'aujourd'hui et le prochain numéro de facture.</p>
     <div class="rang"><button class="btn b2" data-act="fermer">Annuler</button><button class="btn" data-act="validerFacture">Établir la facture</button></div></div></div>`;
   majTotal();
@@ -1412,7 +1417,7 @@ document.addEventListener('click', async e => {
       $('#modal').innerHTML = `<div class="voile" data-act="fermerVoile"><div class="feuille"><h3>Établir la facture ?</h3>
         <div class="chg"><b>${esc(client().raisonSociale || (client().nom + ' ' + client().prenom).trim())}</b><div class="av">${esc(p.prestation)} · ${esc(joursTexte(p.jours))}${p.chantier ? ' · chantier : ' + esc(p.chantier) : ''}</div></div>
         ${p.facture.lignes.map(l => `<div class="chg"><b>${esc(l.designation)}</b><div class="av">${esc(l.qte)} × ${esc(l.pu || '0')} €</div></div>`).join('')}
-        <p class="aide">Total ${esc(euros(totalFacture()))} · ${esc(p.paiement || 'paiement non précisé')}${p.envoyerMail ? ' · envoi par mail' : ''}</p>
+        <p class="aide">Total ${esc(euros(totalFacture()))} · ${esc(p.paiement || 'paiement non précisé')}${p.envoyerMail ? ' · mail préparé dans Gmail' : ''}</p>
         <div class="rang"><button class="btn b2" data-act="fermer">Modifier</button><button class="btn" data-act="enregistrerPrestation">Établir la facture</button></div></div></div>`; break; }
     case 'enregistrerPrestation': { const p = S.pPrete; if (!p) break;
       const res = await action('Création de la facture…', () => api('savePrestation', p), 'Ne ferme pas l\'application');
@@ -1421,8 +1426,8 @@ document.addEventListener('click', async e => {
       if (res.enAttente) { fermerModal(); toast('Prestation enregistrée : la facture sera créée à la prochaine synchronisation'); S.tab = 'historique'; rendre(); break; }
       S.tab = 'historique'; rendre();
       $('#modal').innerHTML = `<div class="voile" data-act="fermerVoile"><div class="feuille"><h3>Facture ${esc(res.numero)} créée</h3>
-        <p class="aide">Rangée dans le dossier du client${res.mail === 'envoyé' ? ', et envoyée par mail' : res.mail === 'erreur' ? ' (l\'envoi par mail a échoué)' : ''}.</p>
-        <a class="btn" style="display:block;text-decoration:none;text-align:center" href="${esc(res.url)}" target="_blank">Ouvrir la facture</a>
+        <p class="aide">Rangée dans le dossier du client${res.mail === 'brouillon' ? '' : res.mail === 'erreur' ? ' (l\'envoi par mail a échoué)' : ''}.</p>
+        <a class="btn" style="display:block;text-decoration:none;text-align:center" href="${esc(res.url)}" target="_blank">Ouvrir la facture</a>${res.brouillon ? `<a class="btn" style="display:block;text-decoration:none;text-align:center;margin-bottom:8px" href="${esc(res.brouillon)}" target="_blank">✉ Ouvrir le mail dans Gmail</a>` : ''}
         <div class="rang"><button class="btn b2" data-act="fermer">Fermer</button></div></div></div>`; break; }
     case 'encaisser': ouvrirEncaissement(el.dataset.row); break;
     case 'afacturer': aller('afacturer'); break;
@@ -1431,7 +1436,7 @@ document.addEventListener('click', async e => {
       if (/^FAC-/i.test(i.facture || '')) { toast('Ce certificat a la facture ' + i.facture + ' : une facture émise ne peut pas être supprimée.'); break; }
       $('#modal').innerHTML = `<div class="voile" data-act="fermerVoile"><div class="feuille" data-row="${esc(i.row)}"><h3>Supprimer le certificat${i.numero ? ' n° ' + esc(i.numero) : ''} ?</h3>
         <p class="aide">Intervention du ${esc(frDate(i.date))}. La ligne de l'onglet Interventions est effacée, le PDF part à la corbeille de Drive (récupérable 30 jours)${i.numero ? ', et le numéro ' + esc(i.numero) + ' sera réutilisé pour le prochain certificat' : ''}.</p>
-        ${/mail/i.test(i.certificat || '') ? '<div class="alerte">Ce certificat a déjà été envoyé par mail au client.</div>' : ''}
+        ${/envoy/i.test(i.certificat || '') ? '<div class="alerte">Ce certificat a déjà été envoyé par mail au client.</div>' : ''}
         <div class="rang"><button class="btn b2" data-act="fermer">Annuler</button><button class="btn" style="background:var(--rouge)" data-act="confirmerSupprCert">Supprimer</button></div></div></div>`; break; }
     case 'confirmerSupprCert': { const row = $('#modal .feuille').dataset.row;
       const res = await action('Suppression…', () => api('supprimerCertificat', row));
@@ -1445,8 +1450,8 @@ document.addEventListener('click', async e => {
       if (res) { S.interventions = res.interventions;
         if (res.enAttente) { fermerModal(); toast('Facture enregistrée : elle sera créée à la prochaine synchronisation'); rendre(); break; }
         $('#modal').innerHTML = `<div class="voile" data-act="fermerVoile"><div class="feuille"><h3>Facture ${esc(res.numero)} créée</h3>
-          <p class="aide">Rangée dans le dossier du client${res.mail === 'envoyé' ? ', et envoyée par mail' : ''}.</p>
-          <a class="btn" style="display:block;text-decoration:none;text-align:center" href="${esc(res.url)}" target="_blank">Ouvrir la facture</a>
+          <p class="aide">Rangée dans le dossier du client${res.mail === 'brouillon' ? '' : ''}.</p>
+          <a class="btn" style="display:block;text-decoration:none;text-align:center" href="${esc(res.url)}" target="_blank">Ouvrir la facture</a>${res.brouillon ? `<a class="btn" style="display:block;text-decoration:none;text-align:center;margin-bottom:8px" href="${esc(res.brouillon)}" target="_blank">✉ Ouvrir le mail dans Gmail</a>` : ''}
           <div class="rang"><button class="btn b2" data-act="fermer">Fermer</button></div></div></div>`; rendre(); } break; }
     case 'validerEncaissement': { const f = $('#modal .feuille'), d = $('#edate').value; if (!d) { toast('Indique la date.'); break; }
       const res = await action('Enregistrement…', () => api('encaisser', f.dataset.row, d, $('#emode').value));
