@@ -286,6 +286,12 @@ const LOCAL = {
     await mettreEnFile('savePrestation', [p], 'Facture ' + p.prestation + ' : ' + nomDe(p.ref), { row });
     return { enAttente: true, interventions: S.interventions };
   },
+  async marquerTransmise(row, oui) {
+    const i = S.interventions.find(x => String(x.row) === String(row)); if (!i) throw new Error('Facture introuvable.');
+    i.transmise = oui ? 'Oui' : ''; await sauverEtat();
+    if (!estLocal(row)) await mettreEnFile('marquerTransmise', [row, oui], 'Facture ' + (i.facture || '') + (oui ? ' transmise' : ' non transmise'));
+    return { interventions: S.interventions };
+  },
   async supprimerCertificat(row) {
     const i = S.interventions.find(x => String(x.row) === String(row)); if (!i) throw new Error('Intervention introuvable.');
     if (/^FAC-/i.test(i.facture || '')) throw new Error('Une facture émise ne peut pas être supprimée.');
@@ -583,6 +589,7 @@ function rendre() {
   else if (S.view === 'reglages') { app.innerHTML = vueReglages(); const q = $('#qrrdv'); if (q) try { qrCanvas(q, S.settings.urlRdv, 600); } catch (e) {} }
   else if (S.view === 'agenda') { app.innerHTML = vueAgenda(); chargerAgenda(); }
   else if (S.view === 'afacturer') app.innerHTML = vueAFacturer();
+  else if (S.view === 'factures') app.innerHTML = vueFactures();
   else { S.view = 'list'; app.innerHTML = vueListe(); }
   app.className = 'v-' + S.view + (S.view === 'client' ? ' t-' + S.tab : '');
   if (S.view === 'client' && S.tab === 'certificat') { $$('canvas.sig').forEach(initSignature); reprendreBrouillon(); majTotal(); }
@@ -616,7 +623,7 @@ function vueListe() {
   const filtres = (nbAtt ? ['À confirmer'] : []).concat(['Tous', 'À planifier', 'À rappeler', 'RDV fixé', 'OK', 'Autres prestations']);
   if (!nbAtt && S.filtre === 'À confirmer') S.filtre = 'Tous';
   return `<header><h1>Clients<small>${S.clients.length} fiche${S.clients.length > 1 ? 's' : ''}</small><small class="maj${majEnCours ? '' : ' hidden'}">Mise à jour…</small></h1>
-    <button class="ib" data-act="afacturer" aria-label="À facturer" style="position:relative">€${aFacturer().length ? `<span class="pastille">${aFacturer().length}</span>` : ''}</button><button class="ib" data-act="agenda" aria-label="Agenda">📅</button><button class="ib" data-act="synchro" aria-label="Synchroniser" style="position:relative">⇅${FILE.length ? `<span class="pastille">${FILE.length}</span>` : ''}</button><button class="ib" data-act="reglages" aria-label="Réglages">⚙</button></header>
+    <button class="ib" data-act="afacturer" aria-label="À facturer" style="position:relative">€${aFacturer().length ? `<span class="pastille">${aFacturer().length}</span>` : ''}</button><button class="ib" data-act="factures" aria-label="Factures et URSSAF">🧾</button><button class="ib" data-act="agenda" aria-label="Agenda">📅</button><button class="ib" data-act="synchro" aria-label="Synchroniser" style="position:relative">⇅${FILE.length ? `<span class="pastille">${FILE.length}</span>` : ''}</button><button class="ib" data-act="reglages" aria-label="Réglages">⚙</button></header>
   <main>${bandeauSync()}<input class="rech" id="rech" type="search" placeholder="Nom, ville, téléphone…" value="${esc(S.q)}">
     <div class="puces">${filtres.map(f => `<button class="puce${f === S.filtre ? ' on' : ''}" data-act="filtre" data-f="${f}">${f}${f === 'À confirmer' ? ' (' + nbAtt + ')' : f === 'Autres prestations' ? ' (' + S.clients.filter(estAutre).length + ')' : f !== 'Tous' ? ' (' + S.clients.filter(c => c.statut === f).length + ')' : ''}</button>`).join('')}</div>
     ${nbAtt && S.filtre !== 'À confirmer' ? `<div class="demande" data-act="filtre" data-f="À confirmer"><b>${nbAtt} demande${nbAtt > 1 ? 's' : ''} de rendez-vous en ligne à confirmer</b><div class="l2" style="color:var(--gris);font-size:14px">Appuie ici pour les voir.</div></div>` : ''}
@@ -1080,6 +1087,40 @@ function vueHistorique(c) {
 }
 /* ---------- À facturer : interventions enregistrées sans facture ---------- */
 const aFacturer = () => (S.interventions || []).filter(i => !i.enAttente && !String(i.facture || '').trim()).sort((a, b) => a.date < b.date ? 1 : -1);
+/* ---------- Factures émises (par année et par mois) + récapitulatif URSSAF (chiffre d'affaires encaissé) ---------- */
+const MOIS_FR = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+const montantNum = v => { const n = parseFloat(String(v == null ? '' : v).replace(/[\s\u00a0\u202f€]/g, '').replace(',', '.')); return isNaN(n) ? 0 : n; };
+const isoDeFr = t => { const s = String(t || ''), m = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/); return m ? m[3] + '-' + m[2] + '-' + m[1] : (/^\d{4}-\d{2}-\d{2}/.test(s) ? s.slice(0, 10) : ''); };
+const estFactureEmise = i => /^(FAC-|F\d{4}-)/i.test(String(i.facture || ''));
+function vueFactures() {
+  const nom = ref => { const c = S.clients.find(x => x.ref === ref); return c ? (c.raisonSociale || (c.nom + ' ' + (c.prenom || '')).trim()) : ref; };
+  const inter = S.interventions || [], mois = {}, m = k => (mois[k] = mois[k] || { f: [], e: [] });
+  inter.filter(estFactureEmise).forEach(i => { const d = isoDeFr(i.dateFacture) || i.date; if (d) m(d.slice(0, 7)).f.push(Object.assign({ df: d }, i)); });
+  inter.filter(i => i.encaissement && montantNum(i.tarif)).forEach(i => m(i.encaissement.slice(0, 7)).e.push(i));
+  const annees = [...new Set(Object.keys(mois).map(k => k.slice(0, 4)))].sort().reverse();
+  const an = annees.indexOf(S.fAnnee) >= 0 ? S.fAnnee : (annees[0] || String(new Date().getFullYear()));
+  const cles = Object.keys(mois).filter(k => k.slice(0, 4) === an).sort().reverse();
+  const totalAn = cles.reduce((t, k) => t + mois[k].e.reduce((s, i) => s + montantNum(i.tarif), 0), 0);
+  const nbF = cles.reduce((t, k) => t + mois[k].f.length, 0);
+  const blocMois = k => {
+    const { f, e } = mois[k], ca = e.reduce((s, i) => s + montantNum(i.tarif), 0), [a, mm] = k.split('-');
+    const nonPayees = f.filter(i => !i.encaissement), ca2 = (Math.round(ca * 100) / 100).toFixed(2).replace('.', ',');
+    return `<h2>${MOIS_FR[Number(mm) - 1]} ${a}</h2>
+      <div class="carte" style="border-color:var(--feu)"><div class="haut"><b>URSSAF – à déclarer</b><b style="color:var(--feu)">${esc(euros(ca))}</b></div>
+        <div class="l2">Chiffre d'affaires encaissé en ${MOIS_FR[Number(mm) - 1].toLowerCase()} · prestations de services (BIC) · ${e.length} paiement${e.length > 1 ? 's' : ''}</div>
+        ${e.length ? `<details style="margin-top:6px"><summary class="aide" style="cursor:pointer">Détail des encaissements</summary>${e.slice().sort((x, y) => x.encaissement < y.encaissement ? -1 : 1).map(i => `<div class="l2">${esc(frDate(i.encaissement))} · ${esc(nom(i.ref))} · ${esc(euros(montantNum(i.tarif)))}${i.facture && estFactureEmise(i) ? ' · ' + esc(i.facture) : ''}${i.mode ? ' · ' + esc(i.mode) : ''}</div>`).join('')}</details>` : ''}
+        ${nonPayees.length ? `<div class="l2" style="margin-top:6px">${nonPayees.length} facture${nonPayees.length > 1 ? 's' : ''} du mois pas encore encaissée${nonPayees.length > 1 ? 's' : ''} (${esc(euros(nonPayees.reduce((s, i) => s + montantNum(i.tarif), 0)))}) : à déclarer le mois du paiement.</div>` : ''}
+        ${ca ? `<p style="margin:6px 0 0;text-align:right"><button class="lien" data-act="copierUrssaf" data-v="${ca2}">Copier le montant</button></p>` : ''}</div>
+      ${f.sort((x, y) => x.df < y.df ? 1 : -1).map(i => `<div class="carte"><div class="haut"><b>${esc(i.facture)} · ${esc(nom(i.ref))}</b><span class="st ${i.encaissement ? 'ok' : 'planifier'}">${i.encaissement ? 'Payée' : 'À encaisser'}</span></div>
+        <div class="l2">${esc(frDate(i.df))} · ${esc(euros(montantNum(i.tarif)))} · ${esc(i.prestation || '')}</div>
+        <div class="rang" style="align-items:center;margin-top:6px"><label style="display:flex;gap:8px;align-items:center;flex:1"><input type="checkbox" data-act="transmise" data-row="${esc(i.row)}"${/^oui$/i.test(i.transmise || '') ? ' checked' : ''} style="width:22px;height:22px;accent-color:var(--feu)"> Transmise au client</label>
+        ${/^https?:/.test(i.lienFacture || '') ? `<a class="lien" href="${esc(i.lienFacture)}" target="_blank">Ouvrir</a>` : ''}</div></div>`).join('')}`;
+  };
+  return `<header><button class="ib" data-act="retour" aria-label="Retour">←</button><h1>Factures<small>${nbF} facture${nbF > 1 ? 's' : ''} en ${an} · encaissé ${esc(euros(totalAn))}</small></h1></header><main>
+    ${annees.length > 1 ? `<div class="puces">${annees.map(a => `<button class="puce${a === an ? ' on' : ''}" data-act="fAnnee" data-a="${a}">${a}</button>`).join('')}</div>` : ''}
+    <p class="aide">Le récapitulatif URSSAF compte l'argent reçu dans le mois (date d'encaissement), factures ou non. Coche « Transmise » quand la facture a été remise ou envoyée au client.</p>
+    ${cles.length ? cles.map(blocMois).join('') : '<div class="vide">Aucune facture ni encaissement cette année.</div>'}</main>`;
+}
 function vueAFacturer() {
   const l = aFacturer(), nom = ref => { const c = S.clients.find(x => x.ref === ref); return c ? (c.nom + ' ' + c.prenom).trim() : ref; };
   return `<header><button class="ib" data-act="retour" aria-label="Retour">←</button><h1>À facturer<small>${l.length} intervention${l.length > 1 ? 's' : ''} sans facture</small></h1></header><main>
@@ -1431,6 +1472,12 @@ document.addEventListener('click', async e => {
         <div class="rang"><button class="btn b2" data-act="fermer">Fermer</button></div></div></div>`; break; }
     case 'encaisser': ouvrirEncaissement(el.dataset.row); break;
     case 'afacturer': aller('afacturer'); break;
+    case 'factures': aller('factures'); break;
+    case 'fAnnee': S.fAnnee = el.dataset.a; rendre(); break;
+    case 'transmise': { const oui = el.checked;
+      const res = await action('Enregistrement…', () => api('marquerTransmise', el.dataset.row, oui));
+      if (res) { S.interventions = res.interventions; toast(oui ? 'Facture marquée transmise' : 'Facture marquée non transmise'); } else el.checked = !oui; break; }
+    case 'copierUrssaf': try { await navigator.clipboard.writeText(el.dataset.v); toast('Montant copié : ' + el.dataset.v + ' €'); } catch (x) { toast('Montant : ' + el.dataset.v + ' €'); } break;
     case 'ouvrirFacturer': ouvrirFacturer(el.dataset.row); break;
     case 'supprCert': { const i = S.interventions.find(x => String(x.row) === String(el.dataset.row)); if (!i) break;
       if (/^FAC-/i.test(i.facture || '')) { toast('Ce certificat a la facture ' + i.facture + ' : une facture émise ne peut pas être supprimée.'); break; }
