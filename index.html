@@ -1094,32 +1094,35 @@ const isoDeFr = t => { const s = String(t || ''), m = s.match(/^(\d{2})\/(\d{2})
 const estFactureEmise = i => /^(FAC-|F\d{4}-)/i.test(String(i.facture || ''));
 function vueFactures() {
   const nom = ref => { const c = S.clients.find(x => x.ref === ref); return c ? (c.raisonSociale || (c.nom + ' ' + (c.prenom || '')).trim()) : ref; };
-  const inter = S.interventions || [], mois = {}, m = k => (mois[k] = mois[k] || { f: [], e: [] });
-  inter.filter(estFactureEmise).forEach(i => { const d = isoDeFr(i.dateFacture) || i.date; if (d) m(d.slice(0, 7)).f.push(Object.assign({ df: d }, i)); });
-  inter.filter(i => i.encaissement && montantNum(i.tarif)).forEach(i => m(i.encaissement.slice(0, 7)).e.push(i));
+  // Chaque prestation est rangée dans le mois où elle a été réalisée (date de la prestation)
+  const l0 = (S.interventions || []).filter(i => i.date && montantNum(i.tarif) && (estFactureEmise(i) || i.encaissement));
+  const mois = {}; l0.forEach(i => { const k = i.date.slice(0, 7); (mois[k] = mois[k] || []).push(i); });
+  const ca = k => mois[k].reduce((s, i) => s + montantNum(i.tarif), 0);
   const annees = [...new Set(Object.keys(mois).map(k => k.slice(0, 4)))].sort().reverse();
   const an = annees.indexOf(S.fAnnee) >= 0 ? S.fAnnee : (annees[0] || String(new Date().getFullYear()));
   const cles = Object.keys(mois).filter(k => k.slice(0, 4) === an).sort().reverse();
-  const totalAn = cles.reduce((t, k) => t + mois[k].e.reduce((s, i) => s + montantNum(i.tarif), 0), 0);
-  const nbF = cles.reduce((t, k) => t + mois[k].f.length, 0);
+  const totalAn = cles.reduce((t, k) => t + ca(k), 0), nbF = cles.reduce((t, k) => t + mois[k].filter(estFactureEmise).length, 0);
+  const carte = i => estFactureEmise(i)
+    ? `<div class="carte"><div class="haut"><b>${esc(i.facture)} · ${esc(nom(i.ref))}</b><span class="st ${i.encaissement ? 'ok' : 'planifier'}">${i.encaissement ? 'Payée' : 'À encaisser'}</span></div>
+      <div class="l2">Prestation du ${esc(frDate(i.date))} · ${esc(euros(montantNum(i.tarif)))}${i.prestation ? ' · ' + esc(i.prestation) : ''}${i.dateFacture ? ' · facture du ' + esc(i.dateFacture) : ''}</div>
+      <div class="rang" style="align-items:center;margin-top:6px"><label style="display:flex;gap:8px;align-items:center;flex:1"><input type="checkbox" data-act="transmise" data-row="${esc(i.row)}"${/^oui$/i.test(i.transmise || '') ? ' checked' : ''} style="width:22px;height:22px;accent-color:var(--feu)"> Transmise au client</label>
+      ${/^https?:/.test(i.lienFacture || '') ? `<a class="lien" href="${esc(i.lienFacture)}" target="_blank">Ouvrir</a>` : ''}</div></div>`
+    : `<div class="carte"><div class="haut"><b>Sans facture · ${esc(nom(i.ref))}</b><span class="st ok">Payé</span></div>
+      <div class="l2">Prestation du ${esc(frDate(i.date))} · ${esc(euros(montantNum(i.tarif)))}${i.prestation ? ' · ' + esc(i.prestation) : ''} · payé le ${esc(frDate(i.encaissement))}${i.mode ? ' (' + esc(i.mode) + ')' : ''}</div></div>`;
   const blocMois = k => {
-    const { f, e } = mois[k], ca = e.reduce((s, i) => s + montantNum(i.tarif), 0), [a, mm] = k.split('-');
-    const nonPayees = f.filter(i => !i.encaissement), ca2 = (Math.round(ca * 100) / 100).toFixed(2).replace('.', ',');
+    const [a, mm] = k.split('-'), l = mois[k].slice().sort((x, y) => x.date < y.date ? 1 : -1), f = l.filter(estFactureEmise), sans = l.length - f.length;
+    const np = f.filter(i => !i.encaissement), v = (Math.round(ca(k) * 100) / 100).toFixed(2).replace('.', ',');
     return `<h2>${MOIS_FR[Number(mm) - 1]} ${a}</h2>
-      <div class="carte" style="border-color:var(--feu)"><div class="haut"><b>URSSAF – à déclarer</b><b style="color:var(--feu)">${esc(euros(ca))}</b></div>
-        <div class="l2">Chiffre d'affaires encaissé en ${MOIS_FR[Number(mm) - 1].toLowerCase()} · prestations de services (BIC) · ${e.length} paiement${e.length > 1 ? 's' : ''}</div>
-        ${e.length ? `<details style="margin-top:6px"><summary class="aide" style="cursor:pointer">Détail des encaissements</summary>${e.slice().sort((x, y) => x.encaissement < y.encaissement ? -1 : 1).map(i => `<div class="l2">${esc(frDate(i.encaissement))} · ${esc(nom(i.ref))} · ${esc(euros(montantNum(i.tarif)))}${i.facture && estFactureEmise(i) ? ' · ' + esc(i.facture) : ''}${i.mode ? ' · ' + esc(i.mode) : ''}</div>`).join('')}</details>` : ''}
-        ${nonPayees.length ? `<div class="l2" style="margin-top:6px">${nonPayees.length} facture${nonPayees.length > 1 ? 's' : ''} du mois pas encore encaissée${nonPayees.length > 1 ? 's' : ''} (${esc(euros(nonPayees.reduce((s, i) => s + montantNum(i.tarif), 0)))}) : à déclarer le mois du paiement.</div>` : ''}
-        ${ca ? `<p style="margin:6px 0 0;text-align:right"><button class="lien" data-act="copierUrssaf" data-v="${ca2}">Copier le montant</button></p>` : ''}</div>
-      ${f.sort((x, y) => x.df < y.df ? 1 : -1).map(i => `<div class="carte"><div class="haut"><b>${esc(i.facture)} · ${esc(nom(i.ref))}</b><span class="st ${i.encaissement ? 'ok' : 'planifier'}">${i.encaissement ? 'Payée' : 'À encaisser'}</span></div>
-        <div class="l2">${esc(frDate(i.df))} · ${esc(euros(montantNum(i.tarif)))} · ${esc(i.prestation || '')}</div>
-        <div class="rang" style="align-items:center;margin-top:6px"><label style="display:flex;gap:8px;align-items:center;flex:1"><input type="checkbox" data-act="transmise" data-row="${esc(i.row)}"${/^oui$/i.test(i.transmise || '') ? ' checked' : ''} style="width:22px;height:22px;accent-color:var(--feu)"> Transmise au client</label>
-        ${/^https?:/.test(i.lienFacture || '') ? `<a class="lien" href="${esc(i.lienFacture)}" target="_blank">Ouvrir</a>` : ''}</div></div>`).join('')}`;
+      <div class="carte" style="border-color:var(--feu)"><div class="haut"><b>URSSAF – à déclarer</b><b style="color:var(--feu)">${esc(euros(ca(k)))}</b></div>
+        <div class="l2">Prestations réalisées en ${MOIS_FR[Number(mm) - 1].toLowerCase()} : ${f.length} facture${f.length > 1 ? 's' : ''}${sans ? ' + ' + sans + ' paiement' + (sans > 1 ? 's' : '') + ' sans facture' : ''} · prestations de services (BIC)</div>
+        ${np.length ? `<div class="l2">dont ${np.length} facture${np.length > 1 ? 's' : ''} pas encore payée${np.length > 1 ? 's' : ''} (${esc(euros(np.reduce((s, i) => s + montantNum(i.tarif), 0)))})</div>` : ''}
+        <p style="margin:6px 0 0;text-align:right"><button class="lien" data-act="copierUrssaf" data-v="${v}">Copier le montant</button></p></div>
+      ${l.map(carte).join('')}`;
   };
-  return `<header><button class="ib" data-act="retour" aria-label="Retour">←</button><h1>Factures<small>${nbF} facture${nbF > 1 ? 's' : ''} en ${an} · encaissé ${esc(euros(totalAn))}</small></h1></header><main>
+  return `<header><button class="ib" data-act="retour" aria-label="Retour">←</button><h1>Factures<small>${nbF} facture${nbF > 1 ? 's' : ''} en ${an} · total ${esc(euros(totalAn))}</small></h1></header><main>
     ${annees.length > 1 ? `<div class="puces">${annees.map(a => `<button class="puce${a === an ? ' on' : ''}" data-act="fAnnee" data-a="${a}">${a}</button>`).join('')}</div>` : ''}
-    <p class="aide">Le récapitulatif URSSAF compte l'argent reçu dans le mois (date d'encaissement), factures ou non. Coche « Transmise » quand la facture a été remise ou envoyée au client.</p>
-    ${cles.length ? cles.map(blocMois).join('') : '<div class="vide">Aucune facture ni encaissement cette année.</div>'}</main>`;
+    <p class="aide">Chaque prestation est rangée dans le mois où elle a été réalisée. Le montant URSSAF du mois additionne les prestations du mois facturées (payées ou non) et celles payées sans facture.</p>
+    ${cles.length ? cles.map(blocMois).join('') : '<div class="vide">Aucune facture cette année.</div>'}</main>`;
 }
 function vueAFacturer() {
   const l = aFacturer(), nom = ref => { const c = S.clients.find(x => x.ref === ref); return c ? (c.nom + ' ' + c.prenom).trim() : ref; };
